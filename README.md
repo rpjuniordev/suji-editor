@@ -1,4 +1,4 @@
-<p align="center"><img src="identidade/suji-logo-ambar.svg" width="140" alt="Logo do Sūji"></p>
+<p align="center"><img src="docs/capturas/banner.png" alt="Sūji Editor by Rpjunior" width="720"></p>
 
 <h1 align="center">Sūji</h1>
 <p align="center"><b>Cifras automáticas a partir do áudio</b><br>by Rpjunior</p>
@@ -19,6 +19,101 @@ Tudo roda **no seu computador**, de graça, sem conta e sem enviar nada para a i
 | [`motor/instalador`](motor/instalador) | Instalador do Windows (NSIS) e, em `linux/`, instalador e AppImage do Linux. |
 | [`player`](player) | **Sūji Player**: app para celular e tablet (PWA) que lê arquivos .suji, com rolagem automática e áudio. No ar em <https://rpjuniordev.github.io/suji-player/>. |
 | [`identidade`](identidade) | Logo e tela de abertura. |
+
+## Como usar o Sūji Editor
+
+<p align="center"><img src="docs/capturas/tela-inicial.png" alt="Tela inicial do Sūji Editor" width="820"></p>
+
+À esquerda ficam **Minhas músicas** (com busca e lixeira em cada uma), o botão **Nova música**
+e o **Abrir .suji**. Embaixo, **Abrir pasta das cifras** e a engrenagem ⚙, onde você escolhe
+em que pasta as cifras ficam guardadas. À direita fica o painel de áudio e o desenho do acorde.
+
+### 1. Gerar uma cifra nova
+
+<p align="center"><img src="docs/capturas/nova-musica.png" alt="Janela Nova música" width="420"></p>
+
+1. Clique em **+ Nova música**.
+2. Cole um **link do YouTube** *ou* escolha um **arquivo de áudio** (mp3, wav, m4a…).
+3. Em **Opções** dá para trocar o idioma da letra e a precisão (Alta = mais precisa, porém mais lenta).
+4. Clique em **Gerar cifra**. Uma barra mostra o andamento em % e as etapas
+   (separar a voz, acordes, letra, montar a cifra). Leva de 10 a 15 minutos num PC comum,
+   e você pode continuar editando outras cifras enquanto isso. Dá para cancelar a qualquer momento.
+5. Confira a ficha da música (clique na faixa com o título para abrir): título, artista, tom, BPM e notas.
+   Os campos preenchidos automaticamente aparecem marcados como *auto*.
+
+### 2. Revisar e editar
+
+<p align="center"><img src="docs/capturas/editor-cifra.png" alt="Editor de cifra" width="760"></p>
+
+- **Clique num acorde** para trocar: abre o construtor em cascata
+  (nota → tipo → extensões → baixo), com prévia e botão de ouvir.
+- **Arraste o acorde** para outra sílaba para acertar o encaixe.
+- **Clique no espaço acima da letra** para colocar um acorde novo.
+- Acordes em que o Sūji ficou em dúvida aparecem **sublinhados**, com a outra opção ao lado
+  (ex.: `G ou C`). Desmarque **Mostrar dúvidas** para esconder.
+- Ao passar o mouse numa linha aparecem botões para **tocar a partir dali** ▶, **editar a letra** ✎
+  (ou dois cliques na letra), **inserir uma linha abaixo** ⊕ e **apagar a linha** ✕;
+  **+ seção** marca Intro, Refrão, Solo…
+- Na barra de cima: **Tom** (−½ / +½) para transpor, **Capo** (capotraste) e **Simplificar**
+  (deixa os acordes mais fáceis).
+- Clique em **Salvar** (ou `Ctrl+S`). O ↶ (ou `Ctrl+Z`) desfaz a última mudança.
+
+### 3. Ouvir junto com a cifra
+
+<p align="center">
+  <img src="docs/capturas/painel-audio.png" alt="Painel de áudio" width="300">
+  &nbsp;&nbsp;
+  <img src="docs/capturas/diagrama-acorde.png" alt="Diagrama do acorde Am7 no violão e no teclado" width="300">
+</p>
+
+- O ▶ toca a música e a linha que está sendo cantada fica destacada; com **Rolar a cifra junto**,
+  a tela acompanha sozinha.
+- **Repetir linha** fica tocando o mesmo trecho em loop, e a **Velocidade** deixa mais devagar
+  (ótimo para tirar um trecho difícil).
+- Em **Acorde** aparece o desenho no **violão** e no **teclado**: do acorde que está tocando,
+  ou do acorde em que você passar o mouse.
+
+### 4. Exportar e levar para o celular
+
+- No botão **Exportar ▾** (ou com o botão direito numa música da lista):
+  - **PDF (folha A4)**: pronto para imprimir, em fundo branco.
+  - **Arquivo .suji (cifra + áudio)**: o formato do Sūji. Dois cliques num `.suji` abrem no editor,
+    e ele também abre no **Sūji Player**.
+- **No celular ou tablet:** instale o Sūji Player em <https://rpjuniordev.github.io/suji-player/>,
+  mande o `.suji` para o aparelho (WhatsApp, Drive, cabo…) e toque em **Abrir .suji**.
+  No Player, a cifra rola sozinha ou acompanha o áudio, dá para mudar o tom, e a pinça com
+  dois dedos aumenta ou diminui a letra. A barra de controles se recolhe sozinha; um toque
+  na cifra traz de volta.
+
+### Excluir uma música
+
+Clique na lixeira 🗑 da música. Por padrão ela só **sai da lista** (os arquivos continuam na pasta).
+Se marcar **Excluir também todos os arquivos desta música**, a cifra, o PDF e o áudio vão para
+a Lixeira do sistema.
+
+## Sūji Player no celular e no tablet
+
+<p align="center">
+  <img src="docs/capturas/player-lista.jpg" alt="Sūji Player: lista de músicas" width="260">
+  &nbsp;&nbsp;
+  <img src="docs/capturas/player-retrato.jpg" alt="Sūji Player: cifra com a barra de controles" width="260">
+</p>
+<p align="center"><img src="docs/capturas/player-paisagem.jpg" alt="Sūji Player deitado" width="640"></p>
+
+1. No Chrome do celular, abra <https://rpjuniordev.github.io/suji-player/> e toque em
+   **⋮ → Instalar app** (ou *Adicionar à tela inicial*). Ele passa a abrir como um app e funciona sem internet.
+2. No Sūji Editor, exporte a música em **Exportar ▾ → Arquivo .suji** e mande o arquivo para o
+   celular (WhatsApp, Drive, cabo…).
+3. No Player, toque em **📂 Abrir .suji**, ou, com o app instalado, use **Compartilhar → Sūji Player** direto do WhatsApp.
+   A música fica guardada na lista; a lixeira 🗑 tira da lista.
+4. Toque na música para ler. Na barra de baixo:
+   - **▶** toca o áudio, e a cifra acompanha a música sozinha (sem áudio, ela rola na velocidade escolhida);
+   - **ÁUDIO − / +** deixa a música mais lenta (50% a 100%) — ou a rolagem, quando não há áudio;
+   - **TOM − / +** transpõe meio tom por vez;
+   - **LETRA A− / A+** muda o tamanho da letra. A **pinça com dois dedos** faz o mesmo.
+5. A barra se recolhe sozinha depois de alguns segundos para não cobrir a cifra; **um toque na cifra**
+   traz de volta. Tocar num acorde mostra o desenho dele no violão e no teclado.
+6. Em pé, a barra ocupa toda a largura com botões grandes; deitado, fica no meio da tela.
 
 ## Como funciona o motor
 
