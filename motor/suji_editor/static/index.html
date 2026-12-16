@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Sūji Editor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="suji.ico">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="splash"><img src="splash.png" alt="Sūji Editor"></div>
+
+<div id="app">
+  <!-- Barra lateral -->
+  <aside id="lateral">
+    <div class="marca"><img src="logo.svg" alt=""><span>Sūji <em>Editor</em></span></div>
+    <button id="btn-nova" class="primario">＋ Nova música</button>
+    <button id="btn-abrir-suji" class="botao pequeno" type="button" title="Abre uma cifra salva em arquivo .suji">📂 Abrir .suji</button>
+    <input id="arq-suji" type="file" accept=".suji" hidden>
+    <div class="titulo-lista">Minhas músicas</div>
+    <input id="busca" type="search" placeholder="Buscar música ou artista…">
+    <ul id="lista"></ul>
+    <div class="rodape-lateral">
+      <button id="btn-pasta" class="botao pequeno" type="button" title="Abre a pasta das cifras no Windows">📁 Abrir pasta das cifras</button>
+      <button id="btn-config" class="botao pequeno" type="button" title="Configurações" aria-label="Configurações">⚙</button>
+    </div>
+  </aside>
+
+  <!-- Centro -->
+  <main id="centro">
+    <section id="vazio">
+      <img src="logo.svg" alt="">
+      <h2>Bem-vindo ao Sūji</h2>
+      <p>Escolha uma música à esquerda ou clique em <b>Nova música</b> para gerar uma cifra a partir de um áudio ou link do YouTube.</p>
+    </section>
+
+    <section id="editor" hidden>
+      <header class="cabecalho">
+        <div>
+          <h1 id="titulo"></h1>
+          <div id="meta" class="suave"></div>
+        </div>
+        <button id="exportar" class="botao pequeno" type="button" title="PDF em folha A4 (do jeito que está na tela) ou arquivo .suji">Exportar ▾</button>
+      </header>
+      <!-- Ficha da música -->
+      <details id="ficha" open>
+        <summary><span id="ficha-resumo">Dados da música</span><span class="dica">clique para recolher</span></summary>
+        <div class="ficha-grade">
+          <label>Música <input id="m-titulo"><i class="selo" data-campo="titulo">auto</i></label>
+          <label>Artista <input id="m-artista"><i class="selo" data-campo="artista">auto</i></label>
+          <label class="curto">Tom <input id="m-tom"><i class="selo" data-campo="tom">auto</i></label>
+          <label class="curto">BPM <input id="m-bpm" type="number" min="20" max="300"><i class="selo" data-campo="bpm">auto</i></label>
+          <label class="largo">Notas de rodapé <textarea id="m-notas" rows="2" placeholder="Ex.: dedilhado na introdução, capotraste opcional…"></textarea></label>
+          <div class="origem" id="m-origem"></div>
+        </div>
+      </details>
+
+      <!-- Ferramentas -->
+      <div id="ferramentas">
+        <div class="grupo">
+          <span class="rot">Tom</span>
+          <button id="t-menos" title="Descer meio tom">−½</button>
+          <span id="t-valor">0</span>
+          <button id="t-mais" title="Subir meio tom">+½</button>
+          <span id="tom-tela"></span>
+        </div>
+        <div class="grupo">
+          <span class="rot" title="Capotraste">Capo</span>
+          <select id="capo"></select>
+        </div>
+        <label class="grupo alternar" title="Mostra os acordes sem extensões (ex.: C7M(9) vira C)"><input type="checkbox" id="simplificar"> Simplificar</label>
+        <label class="grupo alternar"><input type="checkbox" id="mostrar-duvidas" checked> Mostrar dúvidas</label>
+        <span class="espaco"></span>
+        <span id="estado-salvo" class="estado"></span>
+        <button id="btn-desfazer" title="Desfazer (Ctrl+Z)">↶</button>
+        <button id="btn-salvar" class="primario">Salvar</button>
+      </div>
+
+      <div id="folha-wrap"><div id="folha"></div></div>
+      <div class="ajuda">Clique num acorde para trocar • arraste para outra sílaba • clique no espaço acima da letra para adicionar • passe o mouse para ver o desenho</div>
+    </section>
+    <div id="status" class="status" role="status"></div>
+  </main>
+
+  <!-- Painel direito -->
+  <aside id="direita">
+    <div id="painel-player">
+      <h3>Áudio</h3>
+      <canvas id="onda" width="300" height="70"></canvas>
+      <div class="tempo"><span id="tempo-atual">0:00</span> / <span id="tempo-total">0:00</span></div>
+      <div class="controles">
+        <button id="p-tocar" class="redondo" title="Tocar/pausar (espaço)">▶</button>
+        <button id="p-loop" title="Repetir a linha atual">🔁 Repetir linha</button>
+      </div>
+      <label class="vel">Velocidade <select id="p-vel"><option value="1">100%</option><option value="0.85">85%</option><option value="0.75" selected>75% (no loop)</option><option value="0.6">60%</option></select></label>
+      <label class="alternar"><input type="checkbox" id="p-seguir" checked> Rolar a cifra junto</label>
+      <audio id="audio" preload="auto"></audio>
+    </div>
+    <div id="painel-trabalho" hidden>
+      <h3>Gerando cifra…</h3>
+      <div class="tr-topo"><span id="tr-pct">0%</span><span id="tr-tempo"></span></div>
+      <div class="barra"><div id="tr-barra"></div></div>
+      <div id="tr-msg"></div>
+      <ol id="tr-etapas"></ol>
+      <button id="tr-cancelar" class="discreto">Cancelar</button>
+    </div>
+    <div id="painel-acorde">
+      <h3>Acorde</h3>
+      <div id="acorde-hover" class="vazio-acorde">Passe o mouse sobre um acorde</div>
+    </div>
+  </aside>
+</div>
+
+<!-- Construtor de acordes em cascata -->
+<div id="construtor" hidden>
+  <div class="c-topo">
+    <span id="c-nome">C</span>
+    <button id="c-ouvir" title="Ouvir">🔊 Ouvir</button>
+    <span id="c-sugestao"></span>
+    <span class="espaco"></span>
+    <button id="c-remover" class="perigo">Remover</button>
+    <button id="c-fechar">✕</button>
+  </div>
+  <div class="c-niveis">
+    <div class="c-nivel"><h4>1 · Nota</h4><div id="c-notas" class="grade-notas"></div>
+      <label class="alternar"><input type="checkbox" id="c-bemol"> usar bemóis (♭)</label></div>
+    <div class="c-nivel"><h4>2 · Tipo</h4><div id="c-tipos" class="lista-tipos"></div></div>
+    <div class="c-nivel"><h4>3 · Extensões</h4><div id="c-ext" class="grade-ext"></div></div>
+    <div class="c-nivel"><h4>4 · Baixo</h4><div id="c-baixo" class="grade-notas"></div></div>
+    <div class="c-nivel c-desenhos"><div id="c-violao"></div><div id="c-teclado"></div></div>
+  </div>
+  <div class="c-rodape"><button id="c-ok" class="primario">Aplicar</button></div>
+</div>
+
+<!-- Nova música -->
+<div id="modal-nova" class="modal" hidden>
+  <div class="caixa">
+    <h2>Nova música</h2>
+    <label>Link do YouTube <input id="n-link" placeholder="https://www.youtube.com/watch?v=…"></label>
+    <div class="ou">ou</div>
+    <label class="arquivo">Arquivo de áudio (mp3, wav, m4a…) <input id="n-arquivo" type="file" accept="audio/*,.mp3,.wav,.m4a,.flac,.ogg"></label>
+    <details><summary>Opções</summary>
+      <label>Idioma da letra <select id="n-idioma"><option value="pt">Português</option><option value="en">Inglês</option><option value="es">Espanhol</option><option value="">Detectar</option></select></label>
+      <label>Precisão da letra <select id="n-modelo"><option value="small">Normal (mais rápido)</option><option value="medium">Alta (mais lento)</option></select></label>
+    </details>
+    <p class="dica">Leva de 10 a 15 minutos (menos se o computador for mais rápido). Você pode continuar editando outras cifras enquanto isso.</p>
+    <div class="botoes"><button id="n-cancelar">Cancelar</button><button id="n-ok" class="primario">Gerar cifra</button></div>
+  </div>
+</div>
+
+<!-- Menu do botão direito na lista -->
+<div id="menuItem" class="menu-item" hidden>
+  <button id="menuExportar" type="button">Exportar PDF…</button>
+  <button id="menuExportarSuji" type="button">Exportar .suji…</button>
+  <button id="menuExcluir" type="button" class="perigoso">Excluir da lista…</button>
+</div>
+
+<!-- Menu do botão Exportar -->
+<div id="menuTipo" class="menu-item" hidden>
+  <button id="tipoPdf" type="button">PDF (folha A4)…</button>
+  <button id="tipoSuji" type="button">Arquivo .suji (cifra + áudio)…</button>
+</div>
+
+<!-- Configurações -->
+<dialog id="config" class="janela" aria-labelledby="configTopo">
+  <h2 id="configTopo">Configurações</h2>
+  <div class="janela-corpo">
+    <p><b>Pasta das cifras</b></p>
+    <p class="suave">Onde o Sūji guarda as suas cifras. Pode ser qualquer pasta, inclusive no OneDrive ou num pendrive.</p>
+    <div class="linha-pasta">
+      <input id="configPasta" type="text" spellcheck="false">
+      <button id="configEscolher" class="botao pequeno" type="button">Escolher…</button>
+    </div>
+    <label class="marcar">
+      <input id="configMover" type="checkbox" checked>
+      <span>Levar as cifras que já existem para a nova pasta</span>
+    </label>
+    <p class="suave">Padrão: <span id="configPadrao"></span> · <a href="#" id="configUsarPadrao">usar o padrão</a></p>
+    <p id="configMsg" class="status erro" role="alert"></p>
+    <div class="janela-botoes">
+      <button id="configCancelar" class="botao pequeno" type="button">Cancelar</button>
+      <button id="configSalvar" class="botao pequeno destaque" type="button">Salvar</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Confirmação de exclusão -->
+<dialog id="excluir" class="janela" aria-labelledby="excluirTopo">
+  <h2 id="excluirTopo">Excluir da lista</h2>
+  <div class="janela-corpo">
+    <p id="excluirTexto"></p>
+    <label class="marcar">
+      <input id="excluirArquivos" type="checkbox" />
+      <span>Excluir também todos os arquivos desta música</span>
+    </label>
+    <p id="excluirExplica" class="suave"></p>
+    <p id="excluirMsg" class="status erro" role="alert"></p>
+    <div class="janela-botoes">
+      <button id="excluirNao" class="botao pequeno" type="button" autofocus>Cancelar</button>
+      <button id="excluirSim" class="botao pequeno perigo" type="button">Tirar da lista</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="aviso" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

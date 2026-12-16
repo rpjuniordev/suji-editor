@@ -1,0 +1,26 @@
+{
+  "name": "Sūji Player",
+  "short_name": "Sūji Player",
+  "description": "Leitor de cifras do Sūji: abre arquivos .suji, toca o áudio e rola a cifra sozinho.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#121212",
+  "theme_color": "#121212",
+  "icons": [
+    { "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icones/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "share_target": {
+    "action": "./compartilhar",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": { "files": [{ "name": "arquivos", "accept": [".suji", "application/zip", "application/octet-stream", "*/*"] }] }
+  },
+  "file_handlers": [
+    { "action": "./", "accept": { "application/x-suji": [".suji"] } }
+  ]
+}

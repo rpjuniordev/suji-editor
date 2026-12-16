@@ -1,0 +1,139 @@
+:root {
+  --fundo: #121212;
+  --painel: #1e1e1e;
+  --painel2: #282828;
+  --borda: #343434;
+  --texto: #ffffff;
+  --suave: #b3b3b3;
+  --acorde: #FFB020;
+  --acao: #FF5C8A;
+  --status: #2DD4BF;
+  --raio: 8px;
+  --mono: "Roboto Mono", "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
+  --sans: "Poppins", "Segoe UI", Roboto, system-ui, sans-serif;
+  --tam: 20px;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+/* sem atraso de toque duplo; a pinça é tratada pelo app (muda só a letra) */
+html, body, button { touch-action: manipulation; }
+#tela-leitor { touch-action: pan-x pan-y; }
+.barra, .puxador { touch-action: none; }
+[hidden] { display: none !important; }
+html, body { margin: 0; background: var(--fundo); color: var(--texto); font-family: var(--sans); font-size: 16px; }
+button, input { font: inherit; color: inherit; }
+.suave { color: var(--suave); font-size: 13px; }
+
+/* botões (mesmo padrão do Editor) */
+.botao { background: var(--painel2); border: 1px solid var(--borda); border-radius: var(--raio); padding: 10px 16px; cursor: pointer; min-height: 44px; }
+.botao.destaque { background: var(--acao); border-color: var(--acao); color: #fff; font-weight: 600; }
+.botao.perigo { background: #c93a40; border-color: #c93a40; color: #fff; font-weight: 600; }
+
+/* ---------------- biblioteca */
+#tela-lista { max-width: 760px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 14px 40px; display: flex; flex-direction: column; gap: 12px; }
+.topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.marca { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 700; white-space: nowrap; }
+.marca img { width: 40px; height: 40px; }
+.marca em { font-style: normal; font-weight: 600; color: var(--acorde); }
+#busca { width: 100%; background: var(--painel); border: 1px solid var(--borda); border-radius: var(--raio); padding: 12px 14px; }
+#busca:focus { outline: 1px solid var(--acorde); border-color: var(--acorde); }
+.lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.item { display: flex; align-items: center; gap: 8px; padding: 12px 8px 12px 16px; border-radius: var(--raio); background: var(--painel); border: 1px solid var(--borda); border-left: 4px solid transparent; cursor: pointer; min-height: 64px; }
+.item:active { background: var(--painel2); border-left-color: var(--acorde); }
+.item-texto { flex: 1; min-width: 0; }
+.item-titulo { font-weight: 600; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item-meta { color: var(--suave); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* no celular a lixeira fica sempre visível, com área de toque de 44 px */
+.item-excluir { flex: none; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; background: transparent; border: none; border-radius: 8px; color: var(--suave); cursor: pointer; }
+.item-excluir:active { color: #ff8a8a; background: rgba(229, 72, 77, 0.15); }
+.dica { color: var(--suave); font-size: 14px; line-height: 1.5; background: var(--painel); border-radius: 12px; padding: 16px; margin: 0; }
+.status { color: var(--suave); font-size: 13px; min-height: 18px; }
+.status.erro { color: #ff8a8a; }
+
+/* ---------------- leitura */
+.topo-leitor { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 8px; padding: calc(8px + env(safe-area-inset-top)) 10px 8px; background: rgba(18, 18, 18, 0.94); backdrop-filter: blur(6px); border-bottom: 1px solid var(--borda); }
+.icone { background: none; border: none; font-size: 24px; width: 44px; height: 44px; border-radius: 22px; cursor: pointer; }
+.icone:active { background: var(--painel2); }
+.titulos { min-width: 0; }
+.titulos h1 { margin: 0; font-size: 18px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.folha { padding: 16px 16px 160px; max-width: 1100px; margin: 0 auto; font-family: var(--mono); font-size: var(--tam); line-height: 1.25; }
+.secao { font-family: var(--sans); color: var(--status); font-size: calc(var(--tam) * 0.7); font-weight: 600; margin: 1.1em 0 0.2em; text-transform: none; }
+.linha { margin: 0 -8px 0.55em; padding: 2px 8px; border-left: 3px solid transparent; border-radius: 4px; transition: background .25s; }
+.linha.atual { background: rgba(255, 176, 32, 0.09); border-left-color: var(--acorde); }
+.bloco { display: inline-flex; flex-direction: column; white-space: pre; vertical-align: bottom; }
+.ac-linha { color: var(--acorde); font-weight: 700; min-height: 1.2em; }
+.ac { cursor: pointer; border-radius: 3px; }
+.ac:active { background: rgba(255, 176, 32, 0.25); }
+.ac.tocando { background: var(--acorde); color: #121212; }
+.instrumental .ac { margin-right: 1.2ch; }
+.rodape-notas { font-family: var(--sans); color: var(--suave); font-size: 14px; border-top: 1px solid var(--borda); margin-top: 2em; padding-top: 1em; white-space: pre-wrap; }
+
+/* barra flutuante */
+.barra { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 10; display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: rgba(30, 30, 30, 0.96); border: 1px solid var(--borda); border-radius: 18px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55); max-width: calc(100vw - 16px); overflow-x: auto; transition: transform .18s ease-out, opacity .18s ease-out; }
+.barra .grupo { display: flex; align-items: center; gap: 2px; position: relative; padding-bottom: 12px; }
+.barra .grupo button { width: 40px; height: 40px; border-radius: 10px; background: var(--painel2); border: 1px solid var(--borda); font-weight: 600; cursor: pointer; }
+.barra .valor { min-width: 44px; text-align: center; font-family: var(--mono); font-weight: 700; color: var(--acorde); }
+.barra .rot { position: absolute; bottom: -2px; left: 0; right: 0; text-align: center; font-size: 10px; color: var(--suave); text-transform: uppercase; letter-spacing: .06em; }
+.redondo { width: 52px; height: 52px; border-radius: 26px; border: none; background: var(--acao); color: #fff; font-size: 20px; cursor: pointer; flex: none; }
+
+/* desenho do acorde (folha que sobe de baixo) */
+.folha-acorde { position: fixed; inset: 0; z-index: 20; background: rgba(0, 0, 0, 0.55); display: flex; align-items: flex-end; justify-content: center; }
+.cartao { background: var(--painel); border: 1px solid var(--borda); border-radius: 18px 18px 0 0; padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); width: min(420px, 100%); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.nome-grande { font-family: var(--mono); font-size: 34px; color: var(--acorde); font-weight: 700; }
+.cartao svg { max-width: 100%; }
+.teclado { width: 100%; max-width: 300px; }
+.casa-num { fill: #ccc; font-size: 11px; }
+.corda-x { fill: #999; font-size: 12px; }
+
+/* janela de confirmação */
+.janela { width: min(520px, calc(100vw - 24px)); background: var(--painel); color: var(--texto); border: 1px solid var(--borda); border-radius: 12px; padding: 22px 22px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6); }
+.janela::backdrop { background: rgba(0, 0, 0, 0.6); }
+.janela h2 { margin: 0 0 12px; font-size: 20px; }
+.janela-corpo { display: flex; flex-direction: column; gap: 12px; }
+.janela-corpo p { margin: 0; font-size: 14px; }
+.janela-botoes { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+
+@media (min-width: 900px) {
+  .folha { padding-left: 40px; padding-right: 40px; }
+}
+
+/* celular estreito: barra compacta para caber tudo */
+@media (max-width: 480px) {
+  .barra { gap: 6px; padding: 6px 8px; }
+  .barra .grupo button { width: 34px; height: 38px; border-radius: 9px; font-size: 14px; }
+  .barra .valor { min-width: 38px; font-size: 14px; }
+  .redondo { width: 46px; height: 46px; border-radius: 23px; }
+}
+@media (max-width: 380px) {
+  .barra { gap: 4px; padding: 6px; }
+  .barra .grupo button { width: 30px; }
+  .barra .valor { min-width: 34px; font-size: 13px; }
+  .redondo { width: 42px; height: 42px; }
+}
+
+/* ---------------- barra que se recolhe sozinha */
+.barra.oculta { transform: translate(-50%, calc(100% + 30px)); opacity: 0; pointer-events: none; }
+.puxador { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(4px + env(safe-area-inset-bottom)); z-index: 9; width: 84px; height: 28px; background: none; border: none; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.puxador span { width: 48px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.28); }
+
+/* celular em pé: a barra ocupa toda a parte de baixo, com botões grandes */
+@media (orientation: portrait) and (max-width: 700px) {
+  .folha { padding-bottom: 220px; }
+  .barra { left: 0; right: 0; bottom: 0; transform: none; width: 100%; max-width: none; overflow: visible;
+    border-radius: 20px 20px 0 0; border-width: 1px 0 0; padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+    display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: "vel tom" "tocar fonte"; gap: 10px 12px; align-items: start; }
+  .barra.oculta { transform: translateY(calc(100% + 10px)); }
+  #g-vel { grid-area: vel; } #g-tom { grid-area: tom; } #g-fonte { grid-area: fonte; } #b-tocar { grid-area: tocar; }
+  .barra .grupo { gap: 6px; padding-bottom: 16px; }
+  .barra .grupo button { flex: 1; width: auto; min-width: 44px; height: 54px; border-radius: 12px; font-size: 22px; }
+  .barra .valor { min-width: 50px; font-size: 17px; }
+  .barra .rot { font-size: 11px; bottom: -1px; }
+  .barra .redondo { width: 100%; height: 54px; border-radius: 14px; font-size: 24px; }
+}
+
+/* celular deitado: barra com metade da largura, centralizada */
+@media (orientation: landscape) and (max-height: 600px) {
+  .folha { padding-bottom: 110px; }
+  .barra { width: 50vw; min-width: min(470px, calc(100vw - 16px)); justify-content: space-between; bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .barra .grupo button { width: 42px; height: 44px; }
+}

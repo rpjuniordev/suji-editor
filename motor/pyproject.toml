@@ -1,0 +1,42 @@
+[project]
+name = "suji-motor"
+version = "0.9.1"
+description = "Sūji: gera cifras (letra + acordes) a partir de áudio ou link do YouTube"
+requires-python = ">=3.10,<3.13"
+authors = [{ name = "Rpjunior" }]
+classifiers = ["License :: OSI Approved :: GNU General Public License v3 (GPLv3)"]
+dependencies = [
+    "torch>=2.4",
+    "torchaudio>=2.4",
+    "demucs>=4.0",
+    "faster-whisper>=1.1",
+    "lv-chordia>=1.1",
+    "librosa>=0.10",
+    "soundfile",
+    "pyphen>=0.15",
+    "yt-dlp[default,deno]",
+    "mutagen",
+    "imageio-ffmpeg",
+    # editor
+    "fastapi",
+    "uvicorn",
+    "python-multipart",
+    "reportlab",
+    "pywebview; sys_platform != 'linux'",
+    "pywebview[qt]; sys_platform == 'linux'",
+    "send2trash",
+]
+
+[project.scripts]
+suji = "suji_motor.__main__:main"
+suji-editor = "suji_editor.__main__:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["suji_motor", "suji_editor"]
+
+[tool.setuptools.package-data]
+suji_editor = ["static/*"]

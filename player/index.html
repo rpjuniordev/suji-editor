@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Sūji Player</title>
+<meta name="claude:search" content="Leitor de cifras para celular e tablet. A pessoa abre arquivos .suji, toca o áudio da música e acompanha a letra com os acordes rolando sozinha, podendo mudar o tom, a velocidade e o tamanho da letra. Tema escuro com acordes em âmbar, parecido com um teleprompter de cifras.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#121212">
+<meta name="description" content="Leitor de cifras do Sūji: abre arquivos .suji, toca o áudio e rola a cifra sozinho.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/icone-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Biblioteca -->
+<section id="tela-lista">
+  <header class="topo">
+    <div class="marca"><img src="icones/icone-192.png" alt=""><span>Sūji <em>Player</em></span></div>
+    <button id="btn-abrir" class="botao destaque" type="button">📂 Abrir .suji</button>
+    <input id="arquivo" type="file" accept=".suji,application/zip,application/octet-stream" multiple hidden>
+  </header>
+  <input id="busca" type="search" placeholder="Buscar música ou artista…" autocomplete="off">
+  <ul id="lista" class="lista"></ul>
+  <p id="dica-vazia" class="dica" hidden>
+    Nenhuma música ainda. No Sūji Editor, use <b>Exportar ▾ → Arquivo .suji</b>, mande o arquivo para o celular
+    (WhatsApp, e-mail, cabo, Google Drive…) e toque em <b>Abrir .suji</b>. Se o Player estiver instalado,
+    dá também para tocar em <b>Compartilhar → Sūji Player</b>.
+  </p>
+  <div id="status" class="status" role="status"></div>
+</section>
+
+<!-- Leitura -->
+<section id="tela-leitor" hidden>
+  <header class="topo-leitor">
+    <button id="btn-voltar" class="icone" type="button" aria-label="Voltar para a lista">←</button>
+    <div class="titulos">
+      <h1 id="titulo"></h1>
+      <div id="subtitulo" class="suave"></div>
+    </div>
+  </header>
+  <div id="folha" class="folha"></div>
+
+  <!-- Barra flutuante -->
+  <nav id="barra" class="barra">
+    <button id="b-tocar" class="redondo" type="button" aria-label="Tocar">▶</button>
+    <div id="g-vel" class="grupo" title="Velocidade">
+      <button id="b-vel-menos" type="button" aria-label="Mais devagar">−</button>
+      <span id="b-vel" class="valor">1</span>
+      <button id="b-vel-mais" type="button" aria-label="Mais rápido">+</button>
+      <span class="rot" id="b-vel-rot">rolagem</span>
+    </div>
+    <div id="g-tom" class="grupo" title="Tom">
+      <button id="b-tom-menos" type="button" aria-label="Descer meio tom">−</button>
+      <span id="b-tom" class="valor">C</span>
+      <button id="b-tom-mais" type="button" aria-label="Subir meio tom">+</button>
+      <span class="rot">tom</span>
+    </div>
+    <div id="g-fonte" class="grupo" title="Tamanho da letra">
+      <button id="b-fonte-menos" type="button" aria-label="Letra menor">A−</button>
+      <button id="b-fonte-mais" type="button" aria-label="Letra maior">A+</button>
+      <span class="rot">letra</span>
+    </div>
+  </nav>
+  <!-- aparece quando a barra se recolhe; tocar em qualquer lugar da cifra também traz a barra de volta -->
+  <button id="puxador" class="puxador" type="button" aria-label="Mostrar controles" hidden><span></span></button>
+  <audio id="audio" preload="auto"></audio>
+</section>
+
+<!-- Desenho do acorde -->
+<div id="acorde" class="folha-acorde" hidden>
+  <div class="cartao">
+    <div id="acorde-nome" class="nome-grande"></div>
+    <div id="acorde-violao"></div>
+    <div id="acorde-teclado"></div>
+    <button id="acorde-fechar" class="botao" type="button">Fechar</button>
+  </div>
+</div>
+
+<!-- Confirmação de exclusão (padrão dos apps do Rpjunior) -->
+<dialog id="excluir" class="janela" aria-labelledby="excluirTopo">
+  <h2 id="excluirTopo">Excluir da lista</h2>
+  <div class="janela-corpo">
+    <p id="excluirTexto"></p>
+    <p class="suave">A música sai do Player neste aparelho. O arquivo .suji original não é apagado.</p>
+    <p id="excluirMsg" class="status erro" role="alert"></p>
+    <div class="janela-botoes">
+      <button id="excluirNao" class="botao" type="button" autofocus>Cancelar</button>
+      <button id="excluirSim" class="botao perigo" type="button">Tirar da lista</button>
+    </div>
+  </div>
+</dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

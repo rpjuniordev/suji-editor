@@ -1,0 +1,39 @@
+SŪJI EDITOR · Licenças dos componentes
+by Rpjunior
+
+O Sūji é gratuito e roda só no seu computador. Ele usa estes componentes de código
+aberto, cada um com a sua licença. Todos permitem uso pessoal sem custo.
+
+Componente                      Para que serve                      Licença
+------------------------------- ----------------------------------- ---------------------------
+lv-chordia                      reconhecer os acordes               MIT
+faster-whisper / CTranslate2    transcrever a letra                 MIT
+Modelo Whisper "small"          (baixado no primeiro uso)           MIT
+Demucs (modelo htdemucs)        separar a voz dos instrumentos      MIT
+PyTorch / torchaudio            base do Demucs                      BSD / Apache-2.0
+librosa, NumPy, SciPy           análise do áudio (tom, BPM)         ISC / BSD
+soundfile                       ler e gravar áudio                  BSD-3-Clause
+Pyphen                          separar sílabas                     GPL-2.0+ / LGPL-2.1+ / MPL-1.1 (escolha: LGPL)
+mutagen                         ler nome/artista do arquivo         GPL-2.0+
+yt-dlp (+ Deno)                 baixar o áudio de um link           Unlicense (Deno: MIT)
+FFmpeg (via imageio-ffmpeg)     converter áudio                     LGPL/GPL (programa separado)
+FastAPI, uvicorn, multipart     servidor interno do editor          MIT / BSD-3 / Apache-2.0
+pywebview                       janela do editor                    BSD-3-Clause
+Qt / PyQt6 (só no Linux)        janela do editor no Linux           GPL-3.0 (Qt: LGPL-3.0)
+ReportLab                       gerar o PDF                         BSD
+Send2Trash                      mandar arquivos para a Lixeira      BSD-3-Clause
+uv                              instalar os componentes             MIT / Apache-2.0
+Python                          linguagem do programa               PSF
+
+Os textos completos das licenças ficam junto de cada componente, dentro da pasta
+de instalação (.venv\Lib\site-packages\<componente>\...).
+
+Avisos importantes
+- Baixar áudio do YouTube: os Termos de Uso do YouTube não permitem baixar conteúdo
+  sem autorização. Use os links só para músicas que você tem direito de usar
+  (suas, liberadas pelo autor ou para estudo pessoal). Arquivos de áudio que você
+  já tem não têm essa restrição.
+- As cifras geradas são suas. O áudio de uma música continua sendo do autor dela:
+  ao compartilhar um arquivo .suji (que leva o áudio junto), respeite isso.
+- O próprio Sūji é distribuído sob a GNU GPL v3.0 (arquivo LICENSE), compatível com
+  todos os componentes acima.
