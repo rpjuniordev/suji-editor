@@ -756,6 +756,25 @@ $("#onda").onclick = (e) => {
 };
 function tocarDe(t) { audio.currentTime = Math.max(0, t); audio.play(); }
 $("#p-tocar").onclick = () => (audio.paused ? audio.play() : audio.pause());
+// Voltar ao início / voltar e avançar alguns segundos (5 ou 10, escolhido no painel e lembrado).
+function salto() { return parseFloat($("#p-salto").value) || 5; }
+function pular(seg) {
+  if (!audio.duration) return;
+  audio.currentTime = Math.min(Math.max(0, audio.currentTime + seg), Math.max(0, audio.duration - 0.05));
+  desenharOnda();
+}
+function irAoInicio() { if (audio.duration) { audio.currentTime = 0; desenharOnda(); } }
+function rotularSalto() {
+  const s = salto();
+  $("#p-voltar").title = `Voltar ${s} s (←)`; $("#p-voltar").setAttribute("aria-label", `Voltar ${s} segundos`);
+  $("#p-avancar").title = `Avançar ${s} s (→)`; $("#p-avancar").setAttribute("aria-label", `Avançar ${s} segundos`);
+}
+$("#p-inicio").onclick = irAoInicio;
+$("#p-voltar").onclick = () => pular(-salto());
+$("#p-avancar").onclick = () => pular(salto());
+$("#p-salto").value = localStorage.getItem("suji.salto") || "5";
+$("#p-salto").onchange = () => { localStorage.setItem("suji.salto", $("#p-salto").value); rotularSalto(); };
+rotularSalto();
 audio.onplay = () => ($("#p-tocar").textContent = "❚❚");
 audio.onpause = () => ($("#p-tocar").textContent = "▶");
 audio.onloadedmetadata = () => ($("#tempo-total").textContent = fmtTempo(audio.duration));
@@ -876,6 +895,11 @@ document.addEventListener("keydown", (e) => {
   else if (e.key === "Escape") { fecharConstrutor(); $("#modal-nova").hidden = true; }
   else if (e.key === "Enter" && !$("#construtor").hidden && !digitando) $("#c-ok").click();
   else if (e.code === "Space" && !digitando && est.cifra) { e.preventDefault(); $("#p-tocar").click(); }
+  else if (!digitando && est.cifra && !e.ctrlKey && !e.altKey && !e.metaKey && $("#construtor").hidden) {
+    if (e.key === "ArrowLeft") { e.preventDefault(); pular(-salto()); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); pular(salto()); }
+    else if (e.key === "Home") { e.preventDefault(); irAoInicio(); }
+  }
 });
 window.addEventListener("resize", () => { if (est.cifra) { medirCaractere(); desenhar(); desenharOnda(); } });
 window.addEventListener("beforeunload", () => { if (est.sujo) navigator.sendBeacon && salvar(true); });
