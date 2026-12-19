@@ -259,7 +259,7 @@ _trava = threading.Lock()   # um de cada vez: duas transcrições juntas disputa
 class Pedido(BaseModel):
     entrada: str
     idioma: str = "pt"
-    modelo: str = "small"
+    modelo: str = "large-v3"
 
 
 @app.post("/api/upload")
@@ -459,6 +459,14 @@ _pendentes: list[dict] = []
 
 class Externo(BaseModel):
     caminho: str | None = None
+
+
+@app.post("/api/abrir-site")
+def abrir_site():
+    """Abre a página oficial do Sūji no navegador (endereço fixo)."""
+    import webbrowser
+    webbrowser.open("https://github.com/rpjuniordev/suji-editor")
+    return {"ok": True}
 
 
 @app.post("/api/externo")

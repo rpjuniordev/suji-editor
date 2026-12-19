@@ -10,6 +10,10 @@ abre no celular e no tablet pelo **Sūji Player**.
 
 Tudo roda **no seu computador**, de graça, sem conta e sem enviar nada para a internet.
 
+> **Aviso de autoria:** Sūji © 2026 Ronaldo Jr (rpjuniordev). A versão oficial e gratuita
+> está só em **[github.com/rpjuniordev/suji-editor](https://github.com/rpjuniordev/suji-editor)**.
+> Se te cobraram pelo Sūji, você pagou por algo gratuito.
+
 ## O que tem aqui
 
 | Pasta | O que é |
@@ -161,6 +165,13 @@ Veja [PRIVACIDADE.md](PRIVACIDADE.md).
   gravação) continua sendo de quem a criou. Ao compartilhar um `.suji`, que leva o áudio
   junto, respeite isso.
 - **Precisão:** a transcrição é automática e pode errar. Revise no editor antes de usar.
+
+## Apoie o Sūji
+
+O Sūji é gratuito e sempre vai ser. Se ele te ajudou, você pode apoiar o desenvolvimento
+com qualquer valor pelo Pix, no botão **Apoie o Sūji** do editor (abaixo do teclado do
+acorde) ou na tela **Sobre** (ícone ⓘ no canto de baixo). É voluntário e não libera
+nenhuma função extra: é só um obrigado.
 
 ## Licença
 

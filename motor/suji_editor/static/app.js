@@ -4,7 +4,14 @@ import * as A from "./acordes.js";
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
 const fmtTempo = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-const SECOES = ["Intro", "Verso", "Pré-refrão", "Refrão", "Ponte", "Solo", "Instrumental", "Final"];
+const ICONES = {
+  tocar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.2v13.6a1 1 0 0 0 1.53.85l10.6-6.8a1 1 0 0 0 0-1.7L9.53 4.35A1 1 0 0 0 8 5.2z"/></svg>',
+  secao: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12.6V4a1 1 0 0 1 1-1h8.6a1 1 0 0 1 .7.3l7.4 7.4a1 1 0 0 1 0 1.4l-8.6 8.6a1 1 0 0 1-1.4 0l-7.4-7.4a1 1 0 0 1-.3-.7z"/><circle cx="7.5" cy="7.5" r="1.3" fill="currentColor"/></svg>',
+  editar: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
+  inserir: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  apagar: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+};
+const SECOES = ["Intro", "Verso", "Estrofe", "Pré-refrão", "Refrão", "Ponte", "Solo", "Instrumental", "Interlúdio", "Final"];
 
 const est = {
   lista: [], nome: null, cifra: null, desfazer: [], sujo: false,
@@ -347,6 +354,7 @@ for (const [k, s] of Object.entries(CAMPOS)) {
 
 // ------------------------------------------------------------------ desenho da cifra
 function desenhar() {
+  est.ordem = null; est.tocandoChave = null; // tempos ou acordes podem ter mudado
   const folha = $("#folha");
   folha.innerHTML = "";
   folha.classList.toggle("sem-duvidas", !$("#mostrar-duvidas").checked);
@@ -400,7 +408,7 @@ function desenharLinha(ln, i) {
 
   // Rótulo de seção (clicar para editar).
   const sec = el("div", "secao" + (ln.secao ? "" : " vazia"), ln.secao ? `[${ln.secao}]` : "+ seção");
-  sec.onclick = () => editarSecao(sec, ln);
+  sec.onclick = (e) => { e.stopPropagation(); abrirSecao(sec, ln); };
   div.append(sec);
 
   const fila = el("div", "fila-acordes");
@@ -408,9 +416,11 @@ function desenharLinha(ln, i) {
     ln.acordes.forEach((ac, k) => fila.append(spanAcorde(ln, k, null)));
     const mais = el("button", "", "＋");
     mais.title = "Adicionar acorde";
-    mais.onclick = () => abrirConstrutor(mais, null, (nome) => {
+    mais.onclick = () => abrirConstrutor(mais, null, (nome, t) => {
       lembrar();
-      ln.acordes.push({ nome, pos: 0, inicio: ln.fim, fim: ln.fim, confianca: 1, alternativa: "" });
+      const ac = { nome: guardar(nome), pos: 0, inicio: ln.fim, fim: ln.fim, confianca: 1, alternativa: "" };
+      ln.acordes.push(ac);
+      if (t !== null) sincronizar(ln, ac, t);
       desenhar();
     });
     fila.append(mais);
@@ -429,9 +439,11 @@ function desenharLinha(ln, i) {
       if (ev.target !== fila) return;
       const col = Math.max(0, Math.round((ev.clientX - fila.getBoundingClientRect().left) / est.chW));
       const anterior = [...ln.acordes].reverse().find((a) => a.pos <= col);
-      abrirConstrutor(ev, anterior ? exibir(anterior.nome) : (est.cifra.metadados.tom || "C"), (nome) => {
+      abrirConstrutor(ev, anterior ? exibir(anterior.nome) : (est.cifra.metadados.tom || "C"), (nome, t) => {
         lembrar();
-        ln.acordes.push({ nome, pos: col, inicio: ln.inicio, fim: ln.fim, confianca: 1, alternativa: "" });
+        const ac = { nome: guardar(nome), pos: col, inicio: ln.inicio, fim: ln.fim, confianca: 1, alternativa: "" };
+        ln.acordes.push(ac);
+        if (t !== null) sincronizar(ln, ac, t);
         desenhar();
       }, null, true);
     });
@@ -441,16 +453,21 @@ function desenharLinha(ln, i) {
   }
 
   const acoes = el("div", "acoes-linha");
-  const b = (txt, tit, fn) => { const x = el("button", "", txt); x.title = tit; x.onclick = (e) => { e.stopPropagation(); fn(); }; acoes.append(x); };
-  if (ln.inicio !== undefined && temAudio()) b("▶", "Tocar a partir daqui", () => tocarDe(ln.inicio - 0.3));
-  if (ln.tipo !== "instrumental") b("✎", "Editar a letra", () => editarLetra(div.querySelector(".fila-letra"), ln));
-  b("⊕", "Inserir linha abaixo", () => {
+  const b = (icone, tit, fn) => {
+    const x = el("button", "");
+    x.innerHTML = ICONES[icone]; x.title = tit; x.setAttribute("aria-label", tit);
+    x.onclick = (e) => { e.stopPropagation(); fn(x); }; acoes.append(x);
+  };
+  if (ln.inicio !== undefined && temAudio()) b("tocar", "Tocar a partir daqui", () => tocarDe(ln.inicio - 0.3));
+  b("secao", ln.secao ? "Mudar a seção (Refrão, Verso…)" : "Marcar seção (Refrão, Verso…)", (x) => abrirSecao(x, ln));
+  if (ln.tipo !== "instrumental") b("editar", "Editar a letra", () => editarLetra(div.querySelector(".fila-letra"), ln));
+  b("inserir", "Inserir linha abaixo", () => {
     lembrar();
     est.cifra.linhas.splice(i + 1, 0, { tipo: "letra", texto: "", inicio: ln.fim, fim: ln.fim, acordes: [], secao: "" });
     desenhar();
     editarLetra(document.querySelector(`.linha[data-i="${i + 1}"] .fila-letra`), est.cifra.linhas[i + 1]);
   });
-  b("✕", "Apagar esta linha", () => { lembrar(); est.cifra.linhas.splice(i, 1); desenhar(); });
+  b("apagar", "Apagar esta linha", () => { lembrar(); est.cifra.linhas.splice(i, 1); desenhar(); });
   div.append(acoes);
   return div;
 }
@@ -493,10 +510,13 @@ function spanAcorde(ln, k, col) {
         ac.pos = +s.dataset.novo;
         desenhar();
       } else {
-        abrirConstrutor(s, nome, (novo) => {
+        abrirConstrutor(s, nome, (novo, t) => {
           lembrar();
           if (novo === null) ln.acordes.splice(k, 1);
-          else Object.assign(ac, { nome: guardar(novo), confianca: 1, alternativa: "" });
+          else {
+            Object.assign(ac, { nome: guardar(novo), confianca: 1, alternativa: "" });
+            if (t !== null) sincronizar(ln, ac, t);
+          }
           desenhar();
         }, ac.alternativa ? exibir(ac.alternativa) : null);
       }
@@ -529,24 +549,52 @@ function editarLetra(div, ln) {
   };
 }
 
-function editarSecao(div, ln) {
-  const inp = el("input");
-  inp.value = ln.secao || "";
-  inp.setAttribute("list", "lista-secoes");
-  inp.placeholder = "Ex.: Refrão";
-  div.replaceWith(inp);
-  inp.focus();
-  const fim = () => {
-    const v = inp.value.trim();
-    if (v !== (ln.secao || "")) { lembrar(); ln.secao = v; }
-    desenhar();
-  };
-  inp.onblur = fim;
-  inp.onkeydown = (e) => { if (e.key === "Enter") inp.blur(); if (e.key === "Escape") { inp.value = ln.secao || ""; inp.blur(); } };
+// Seção da linha (Refrão, Verso…): janelinha com opções prontas; o texto continua editável ("Verso 1").
+const popSecao = el("div", "pop-secao"); popSecao.hidden = true;
+popSecao.innerHTML = `<div class="pop-titulo">Seção desta linha</div><div class="chips"></div>
+  <input type="text" maxlength="40" placeholder="Ex.: Verso 1" aria-label="Nome da seção">
+  <div class="pop-botoes"><button type="button" class="discreto pop-remover">Tirar seção</button>
+  <span></span><button type="button" class="pop-cancelar">Cancelar</button><button type="button" class="primario pop-ok">OK</button></div>`;
+document.body.append(popSecao);
+let linhaSecao = null;
+const inpSecao = popSecao.querySelector("input");
+SECOES.forEach((nome) => {
+  const c = el("button", "chip", nome); c.type = "button";
+  // Clicar escolhe e deixa o cursor no fim, para completar ("Verso" -> "Verso 1"); duplo clique já aplica.
+  c.onclick = () => { inpSecao.value = nome; inpSecao.focus(); inpSecao.setSelectionRange(nome.length, nome.length); marcarChip(); };
+  c.ondblclick = () => { inpSecao.value = nome; aplicarSecao(); };
+  popSecao.querySelector(".chips").append(c);
+});
+function marcarChip() {
+  const v = inpSecao.value.trim().toLowerCase();
+  popSecao.querySelectorAll(".chip").forEach((c) => c.classList.toggle("ligado", !!v && v.startsWith(c.textContent.toLowerCase())));
 }
-const dl = el("datalist"); dl.id = "lista-secoes";
-SECOES.forEach((s) => { const o = el("option"); o.value = s; dl.append(o); });
-document.body.append(dl);
+function abrirSecao(alvo, ln) {
+  linhaSecao = ln;
+  inpSecao.value = ln.secao || "";
+  popSecao.querySelector(".pop-remover").hidden = !ln.secao;
+  marcarChip();
+  popSecao.hidden = false;
+  const r = alvo.getBoundingClientRect(), w = popSecao.offsetWidth, h = popSecao.offsetHeight;
+  popSecao.style.left = `${Math.max(8, Math.min(r.left, innerWidth - w - 8))}px`;
+  popSecao.style.top = `${r.bottom + h + 8 < innerHeight ? r.bottom + 6 : Math.max(8, r.top - h - 6)}px`;
+  inpSecao.focus(); inpSecao.select();
+}
+function fecharSecao() { popSecao.hidden = true; linhaSecao = null; }
+function aplicarSecao(valor = inpSecao.value.trim()) {
+  const ln = linhaSecao; fecharSecao();
+  if (ln && valor !== (ln.secao || "")) { lembrar(); ln.secao = valor; }
+  desenhar();
+}
+inpSecao.oninput = marcarChip;
+inpSecao.onkeydown = (e) => {
+  if (e.key === "Enter") { e.preventDefault(); aplicarSecao(); }
+  if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); fecharSecao(); }
+};
+popSecao.querySelector(".pop-ok").onclick = () => aplicarSecao();
+popSecao.querySelector(".pop-cancelar").onclick = fecharSecao;
+popSecao.querySelector(".pop-remover").onclick = () => aplicarSecao("");
+document.addEventListener("mousedown", (e) => { if (!popSecao.hidden && !popSecao.contains(e.target)) fecharSecao(); });
 
 function mostrarAcorde(nome, proximo = null, tocando = false) {
   const ac = A.ler(nome);
@@ -588,12 +636,34 @@ function seguirAcorde(t) {
   if (!est.mouseNoAcorde) mostrarAcorde(exibir(ordem[i].a.nome), null, true);
 }
 
+// Dá ao acorde o tempo do áudio (onde o player está, tocando ou pausado), para ele
+// acender no "Tocando agora" e no Sūji Player na hora certa.
+function sincronizar(ln, ac, t) {
+  const outros = acordesEmOrdem().map((x) => x.a).filter((a) => a !== ac);
+  const prox = outros.find((a) => a.inicio > t + 0.01);
+  ac.inicio = t;
+  ac.fim = prox ? prox.inicio : Math.max(t + 0.5, audio.duration || ln.fim || t);
+  // O acorde que tocava antes passa a terminar aqui.
+  outros.forEach((a) => { if (a.inicio < t && (a.fim ?? Infinity) > t) a.fim = t; });
+  // A linha passa a cobrir esse tempo; linha nova (sem duração) começa no acorde.
+  const semDuracao = ln.inicio === undefined || ln.fim === undefined || ln.fim - ln.inicio < 0.3;
+  const outrosDaLinha = ln.acordes.filter((a) => a !== ac && a.inicio !== undefined && a.inicio !== ln.inicio);
+  if (semDuracao && !outrosDaLinha.length) { ln.inicio = t; ln.fim = Math.max(t, ac.fim); }
+  else { ln.inicio = Math.min(ln.inicio ?? t, t); ln.fim = Math.max(ln.fim ?? t, t); }
+  est.ordem = null;
+}
+
 // ------------------------------------------------------------------ construtor em cascata
-const C = { ac: null, cb: null };
+const C = { ac: null, cb: null, t: null };
 function abrirConstrutor(alvo, nome, cb, sugestao = null, novo = false) {
   const ac = A.ler(nome || "C") || A.ler("C");
   C.ac = { raiz: ac.raiz, tipo: ac.tipo, ext: [...ac.ext], baixo: ac.baixo };
   C.cb = cb;
+  // Tempo do player no momento em que o construtor abre (ex.: pausado na palavra "senhor").
+  C.t = temAudio() ? audio.currentTime : null;
+  $("#c-sinc-rot").hidden = C.t === null;
+  $("#c-sinc").checked = C.t !== null && novo;
+  if (C.t !== null) $("#c-sinc-t").textContent = fmtTempo(C.t);
   $("#c-bemol").checked = ac.bemol || bemolDoTom();
   $("#c-remover").hidden = novo || nome === null;
   const sug = $("#c-sugestao"); sug.innerHTML = "";
@@ -647,12 +717,46 @@ function desenharConstrutor() {
   $("#c-violao").innerHTML = A.svgViolao(A.desenhoViolao(ac), 1.25);
   $("#c-teclado").innerHTML = A.svgTeclado(ac);
 }
-function fecharConstrutor() { $("#construtor").hidden = true; C.cb = null; }
+function fecharConstrutor() {
+  if (previa) { clearTimeout(previa); previa = null; if (!$("#construtor").hidden) audio.pause(); }
+  $("#construtor").hidden = true; C.cb = null;
+}
 $("#c-bemol").onchange = desenharConstrutor;
 $("#c-ouvir").onclick = () => A.tocarAcorde(C.ac);
 $("#c-fechar").onclick = fecharConstrutor;
-$("#c-ok").onclick = () => { const cb = C.cb; const nome = A.escrever(C.ac, $("#c-bemol").checked); fecharConstrutor(); cb && cb(nome); };
-$("#c-remover").onclick = () => { const cb = C.cb; fecharConstrutor(); cb && cb(null); };
+// Ajuste fino do tempo do acorde: 1 s por clique (segurando repete) e "ouvir daqui".
+let previa = null;
+function ouvirDaqui() {
+  if (C.t === null) return;
+  clearTimeout(previa);
+  audio.currentTime = C.t; audio.play();
+  previa = setTimeout(() => { audio.pause(); audio.currentTime = C.t ?? audio.currentTime; }, 1800);
+}
+function ajustarSinc(passo) {
+  if (C.t === null) return;
+  C.t = Math.min(Math.max(0, C.t + passo), audio.duration || C.t);
+  $("#c-sinc").checked = true;
+  $("#c-sinc-t").textContent = fmtTempo(C.t);
+  clearTimeout(previa); audio.pause(); audio.currentTime = C.t;
+  previa = setTimeout(ouvirDaqui, 450); // ouve o trecho quando você para de ajustar
+}
+[["#c-sinc-menos", -1], ["#c-sinc-mais", 1]].forEach(([id, passo]) => {
+  let repetir = null;
+  const parar = () => { clearInterval(repetir); clearTimeout(repetir); repetir = null; };
+  $(id).addEventListener("pointerdown", (e) => {
+    e.preventDefault(); ajustarSinc(passo);
+    repetir = setTimeout(() => (repetir = setInterval(() => ajustarSinc(passo), 300)), 500);
+  });
+  ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => $(id).addEventListener(ev, parar));
+  $(id).addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); ajustarSinc(passo); } });
+});
+$("#c-sinc-ouvir").onclick = ouvirDaqui;
+$("#c-ok").onclick = () => {
+  const cb = C.cb, nome = A.escrever(C.ac, $("#c-bemol").checked);
+  const t = C.t !== null && $("#c-sinc").checked ? C.t : null;
+  fecharConstrutor(); cb && cb(nome, t);
+};
+$("#c-remover").onclick = () => { const cb = C.cb; fecharConstrutor(); cb && cb(null, null); };
 document.addEventListener("pointerdown", (e) => {
   const box = $("#construtor");
   if (!box.hidden && !box.contains(e.target) && !e.target.closest(".acorde, .fila-acordes, .instrumental button")) fecharConstrutor();
@@ -756,8 +860,51 @@ $("#onda").onclick = (e) => {
 };
 function tocarDe(t) { audio.currentTime = Math.max(0, t); audio.play(); }
 $("#p-tocar").onclick = () => (audio.paused ? audio.play() : audio.pause());
-audio.onplay = () => ($("#p-tocar").textContent = "❚❚");
-audio.onpause = () => ($("#p-tocar").textContent = "▶");
+// Voltar ao início / voltar e avançar alguns segundos (5 ou 10, escolhido no painel e lembrado).
+function salto() { return parseFloat($("#p-salto").value) || 5; }
+function pular(seg) {
+  if (!audio.duration) return;
+  audio.currentTime = Math.min(Math.max(0, audio.currentTime + seg), Math.max(0, audio.duration - 0.05));
+  desenharOnda();
+}
+function irAoInicio() { if (audio.duration) { audio.currentTime = 0; desenharOnda(); } }
+function rotularSalto() {
+  const s = salto();
+  $("#p-voltar").title = `Voltar ${s} s (←)`; $("#p-voltar").setAttribute("aria-label", `Voltar ${s} segundos`);
+  $("#p-avancar").title = `Avançar ${s} s (→)`; $("#p-avancar").setAttribute("aria-label", `Avançar ${s} segundos`);
+}
+$("#p-inicio").onclick = irAoInicio;
+$("#p-voltar").onclick = () => pular(-salto());
+$("#p-avancar").onclick = () => pular(salto());
+$("#p-salto").value = localStorage.getItem("suji.salto") || "5";
+$("#p-salto").onchange = () => { localStorage.setItem("suji.salto", $("#p-salto").value); rotularSalto(); };
+rotularSalto();
+const ICONE_PLAY = $("#p-tocar").innerHTML;
+const ICONE_PAUSA = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>';
+audio.onplay = () => { $("#p-tocar").innerHTML = ICONE_PAUSA; $("#p-tocar").setAttribute("aria-label", "Pausar"); };
+audio.onpause = () => { $("#p-tocar").innerHTML = ICONE_PLAY; $("#p-tocar").setAttribute("aria-label", "Tocar"); };
+// Volume próprio do Sūji (não mexe no volume do sistema); lembrado entre aberturas.
+function aplicarVolume() {
+  const v = parseInt($("#p-volume").value, 10);
+  audio.volume = v / 100;
+  audio.muted = est.mudo || v === 0;
+  $("#p-volume-num").textContent = `${v}%`;
+  const b = $("#p-mudo");
+  b.classList.toggle("mudo", audio.muted);
+  b.classList.toggle("baixo", !audio.muted && v < 50);
+  b.title = audio.muted ? "Ligar o som (M)" : "Silenciar (M)";
+  b.setAttribute("aria-label", audio.muted ? "Ligar o som" : "Silenciar");
+}
+function alternarMudo() {
+  if (parseInt($("#p-volume").value, 10) === 0) { $("#p-volume").value = 50; est.mudo = false; }
+  else est.mudo = !est.mudo;
+  aplicarVolume();
+}
+est.mudo = false;
+$("#p-volume").value = localStorage.getItem("suji.volume") ?? "100";
+$("#p-volume").oninput = () => { est.mudo = false; localStorage.setItem("suji.volume", $("#p-volume").value); aplicarVolume(); };
+$("#p-mudo").onclick = alternarMudo;
+aplicarVolume();
 audio.onloadedmetadata = () => ($("#tempo-total").textContent = fmtTempo(audio.duration));
 
 function faixaDaLinha(i) {
@@ -869,16 +1016,35 @@ async function acompanhar(id) {
 
 // ------------------------------------------------------------------ teclado
 document.addEventListener("keydown", (e) => {
-  if ($("#excluir").open || $("#config").open) return; // as janelas cuidam das próprias teclas
+  if ($("#excluir").open || $("#config").open || $("#sobre").open || $("#apoio").open) return; // as janelas cuidam das próprias teclas
   const digitando = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable;
   if (e.ctrlKey && e.key.toLowerCase() === "s") { e.preventDefault(); salvar(); }
   else if (e.ctrlKey && e.key.toLowerCase() === "z" && !digitando) { e.preventDefault(); desfazer(); }
   else if (e.key === "Escape") { fecharConstrutor(); $("#modal-nova").hidden = true; }
   else if (e.key === "Enter" && !$("#construtor").hidden && !digitando) $("#c-ok").click();
   else if (e.code === "Space" && !digitando && est.cifra) { e.preventDefault(); $("#p-tocar").click(); }
+  else if (!digitando && est.cifra && !e.ctrlKey && !e.altKey && !e.metaKey && $("#construtor").hidden) {
+    if (e.key === "ArrowLeft") { e.preventDefault(); pular(-salto()); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); pular(salto()); }
+    else if (e.key === "Home") { e.preventDefault(); irAoInicio(); }
+    else if (e.key.toLowerCase() === "m") { e.preventDefault(); alternarMudo(); }
+  }
 });
 window.addEventListener("resize", () => { if (est.cifra) { medirCaractere(); desenhar(); desenharOnda(); } });
 window.addEventListener("beforeunload", () => { if (est.sujo) navigator.sendBeacon && salvar(true); });
+
+// ------------------------------------------------------------------ sobre e apoio
+montarApoio();
+$("#btn-sobre").onclick = async () => {
+  try { $("#sobreVersao").textContent = (await (await fetch("/api/info")).json()).versao; } catch {}
+  $("#sobre").showModal();
+};
+$("#sobreFechar").onclick = () => $("#sobre").close();
+$("#sobreSite").onclick = (e) => { e.preventDefault(); fetch("/api/abrir-site", { method: "POST" }); };
+const abrirApoio = () => { $("#sobre").close(); $("#apoio").showModal(); };
+$("#btn-apoie").onclick = abrirApoio;
+$("#sobreApoie").onclick = abrirApoio;
+$("#apoioFechar").onclick = () => $("#apoio").close();
 
 // ------------------------------------------------------------------ início
 setTimeout(() => $("#splash").classList.add("saindo"), 2200);
