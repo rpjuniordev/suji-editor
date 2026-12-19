@@ -88,7 +88,21 @@ input:focus, textarea:focus, select:focus { outline: 1px solid var(--acorde); bo
 .linha.instrumental .fila-acordes { position: static; height: auto; display: flex; gap: 14px; flex-wrap: wrap; cursor: default; }
 .linha.instrumental .acorde { position: static; }
 .acoes-linha { position: absolute; right: 4px; top: 2px; opacity: 0; transition: opacity .15s; font-family: var(--sans); display: flex; gap: 4px; }
-.acoes-linha button { font-size: 11px; padding: 2px 6px; }
+.acoes-linha button { padding: 0; width: 24px; height: 22px; display: inline-flex; align-items: center; justify-content: center; color: var(--acorde); }
+.acoes-linha button svg { width: 13px; height: 13px; }
+.acoes-linha button:hover { border-color: var(--acorde); }
+.pop-secao { position: fixed; z-index: 50; width: 290px; background: var(--superficie2); border: 1px solid var(--borda); border-radius: 10px; padding: 12px; box-shadow: 0 8px 28px rgba(0,0,0,.5); display: flex; flex-direction: column; gap: 10px; }
+.pop-secao[hidden] { display: none; }
+.pop-titulo { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--apagado); }
+.pop-secao .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pop-secao .chip { padding: 4px 10px; border-radius: 999px; font-size: 12px; background: var(--fundo); }
+.pop-secao .chip:hover { border-color: var(--status); }
+.pop-secao .chip.ligado { border-color: var(--status); color: var(--status); }
+.pop-secao input { width: 100%; box-sizing: border-box; font-size: 14px; }
+.pop-botoes { display: flex; gap: 6px; align-items: center; }
+.pop-botoes span { flex: 1; }
+.pop-botoes .pop-remover { padding: 4px 0; font-size: 12px; }
+.pop-botoes .pop-remover:hover { color: #ff8080; }
 .ajuda { color: var(--apagado); font-size: 12px; text-align: center; }
 
 /* Painel direito */

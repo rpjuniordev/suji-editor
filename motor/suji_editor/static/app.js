@@ -4,7 +4,14 @@ import * as A from "./acordes.js";
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
 const fmtTempo = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-const SECOES = ["Intro", "Verso", "Pré-refrão", "Refrão", "Ponte", "Solo", "Instrumental", "Final"];
+const ICONES = {
+  tocar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.2v13.6a1 1 0 0 0 1.53.85l10.6-6.8a1 1 0 0 0 0-1.7L9.53 4.35A1 1 0 0 0 8 5.2z"/></svg>',
+  secao: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12.6V4a1 1 0 0 1 1-1h8.6a1 1 0 0 1 .7.3l7.4 7.4a1 1 0 0 1 0 1.4l-8.6 8.6a1 1 0 0 1-1.4 0l-7.4-7.4a1 1 0 0 1-.3-.7z"/><circle cx="7.5" cy="7.5" r="1.3" fill="currentColor"/></svg>',
+  editar: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
+  inserir: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  apagar: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+};
+const SECOES = ["Intro", "Verso", "Estrofe", "Pré-refrão", "Refrão", "Ponte", "Solo", "Instrumental", "Interlúdio", "Final"];
 
 const est = {
   lista: [], nome: null, cifra: null, desfazer: [], sujo: false,
@@ -400,7 +407,7 @@ function desenharLinha(ln, i) {
 
   // Rótulo de seção (clicar para editar).
   const sec = el("div", "secao" + (ln.secao ? "" : " vazia"), ln.secao ? `[${ln.secao}]` : "+ seção");
-  sec.onclick = () => editarSecao(sec, ln);
+  sec.onclick = (e) => { e.stopPropagation(); abrirSecao(sec, ln); };
   div.append(sec);
 
   const fila = el("div", "fila-acordes");
@@ -441,16 +448,21 @@ function desenharLinha(ln, i) {
   }
 
   const acoes = el("div", "acoes-linha");
-  const b = (txt, tit, fn) => { const x = el("button", "", txt); x.title = tit; x.onclick = (e) => { e.stopPropagation(); fn(); }; acoes.append(x); };
-  if (ln.inicio !== undefined && temAudio()) b("▶", "Tocar a partir daqui", () => tocarDe(ln.inicio - 0.3));
-  if (ln.tipo !== "instrumental") b("✎", "Editar a letra", () => editarLetra(div.querySelector(".fila-letra"), ln));
-  b("⊕", "Inserir linha abaixo", () => {
+  const b = (icone, tit, fn) => {
+    const x = el("button", "");
+    x.innerHTML = ICONES[icone]; x.title = tit; x.setAttribute("aria-label", tit);
+    x.onclick = (e) => { e.stopPropagation(); fn(x); }; acoes.append(x);
+  };
+  if (ln.inicio !== undefined && temAudio()) b("tocar", "Tocar a partir daqui", () => tocarDe(ln.inicio - 0.3));
+  b("secao", ln.secao ? "Mudar a seção (Refrão, Verso…)" : "Marcar seção (Refrão, Verso…)", (x) => abrirSecao(x, ln));
+  if (ln.tipo !== "instrumental") b("editar", "Editar a letra", () => editarLetra(div.querySelector(".fila-letra"), ln));
+  b("inserir", "Inserir linha abaixo", () => {
     lembrar();
     est.cifra.linhas.splice(i + 1, 0, { tipo: "letra", texto: "", inicio: ln.fim, fim: ln.fim, acordes: [], secao: "" });
     desenhar();
     editarLetra(document.querySelector(`.linha[data-i="${i + 1}"] .fila-letra`), est.cifra.linhas[i + 1]);
   });
-  b("✕", "Apagar esta linha", () => { lembrar(); est.cifra.linhas.splice(i, 1); desenhar(); });
+  b("apagar", "Apagar esta linha", () => { lembrar(); est.cifra.linhas.splice(i, 1); desenhar(); });
   div.append(acoes);
   return div;
 }
@@ -529,24 +541,52 @@ function editarLetra(div, ln) {
   };
 }
 
-function editarSecao(div, ln) {
-  const inp = el("input");
-  inp.value = ln.secao || "";
-  inp.setAttribute("list", "lista-secoes");
-  inp.placeholder = "Ex.: Refrão";
-  div.replaceWith(inp);
-  inp.focus();
-  const fim = () => {
-    const v = inp.value.trim();
-    if (v !== (ln.secao || "")) { lembrar(); ln.secao = v; }
-    desenhar();
-  };
-  inp.onblur = fim;
-  inp.onkeydown = (e) => { if (e.key === "Enter") inp.blur(); if (e.key === "Escape") { inp.value = ln.secao || ""; inp.blur(); } };
+// Seção da linha (Refrão, Verso…): janelinha com opções prontas; o texto continua editável ("Verso 1").
+const popSecao = el("div", "pop-secao"); popSecao.hidden = true;
+popSecao.innerHTML = `<div class="pop-titulo">Seção desta linha</div><div class="chips"></div>
+  <input type="text" maxlength="40" placeholder="Ex.: Verso 1" aria-label="Nome da seção">
+  <div class="pop-botoes"><button type="button" class="discreto pop-remover">Tirar seção</button>
+  <span></span><button type="button" class="pop-cancelar">Cancelar</button><button type="button" class="primario pop-ok">OK</button></div>`;
+document.body.append(popSecao);
+let linhaSecao = null;
+const inpSecao = popSecao.querySelector("input");
+SECOES.forEach((nome) => {
+  const c = el("button", "chip", nome); c.type = "button";
+  // Clicar escolhe e deixa o cursor no fim, para completar ("Verso" -> "Verso 1"); duplo clique já aplica.
+  c.onclick = () => { inpSecao.value = nome; inpSecao.focus(); inpSecao.setSelectionRange(nome.length, nome.length); marcarChip(); };
+  c.ondblclick = () => { inpSecao.value = nome; aplicarSecao(); };
+  popSecao.querySelector(".chips").append(c);
+});
+function marcarChip() {
+  const v = inpSecao.value.trim().toLowerCase();
+  popSecao.querySelectorAll(".chip").forEach((c) => c.classList.toggle("ligado", !!v && v.startsWith(c.textContent.toLowerCase())));
 }
-const dl = el("datalist"); dl.id = "lista-secoes";
-SECOES.forEach((s) => { const o = el("option"); o.value = s; dl.append(o); });
-document.body.append(dl);
+function abrirSecao(alvo, ln) {
+  linhaSecao = ln;
+  inpSecao.value = ln.secao || "";
+  popSecao.querySelector(".pop-remover").hidden = !ln.secao;
+  marcarChip();
+  popSecao.hidden = false;
+  const r = alvo.getBoundingClientRect(), w = popSecao.offsetWidth, h = popSecao.offsetHeight;
+  popSecao.style.left = `${Math.max(8, Math.min(r.left, innerWidth - w - 8))}px`;
+  popSecao.style.top = `${r.bottom + h + 8 < innerHeight ? r.bottom + 6 : Math.max(8, r.top - h - 6)}px`;
+  inpSecao.focus(); inpSecao.select();
+}
+function fecharSecao() { popSecao.hidden = true; linhaSecao = null; }
+function aplicarSecao(valor = inpSecao.value.trim()) {
+  const ln = linhaSecao; fecharSecao();
+  if (ln && valor !== (ln.secao || "")) { lembrar(); ln.secao = valor; }
+  desenhar();
+}
+inpSecao.oninput = marcarChip;
+inpSecao.onkeydown = (e) => {
+  if (e.key === "Enter") { e.preventDefault(); aplicarSecao(); }
+  if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); fecharSecao(); }
+};
+popSecao.querySelector(".pop-ok").onclick = () => aplicarSecao();
+popSecao.querySelector(".pop-cancelar").onclick = fecharSecao;
+popSecao.querySelector(".pop-remover").onclick = () => aplicarSecao("");
+document.addEventListener("mousedown", (e) => { if (!popSecao.hidden && !popSecao.contains(e.target)) fecharSecao(); });
 
 function mostrarAcorde(nome, proximo = null, tocando = false) {
   const ac = A.ler(nome);
