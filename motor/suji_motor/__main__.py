@@ -1,4 +1,4 @@
-"""Uso: python -m suji_motor <arquivo.mp3 | link> [--saida pasta] [--idioma pt] [--modelo small]"""
+"""Uso: python -m suji_motor <arquivo.mp3 | link> [--saida pasta] [--idioma pt] [--modelo large-v3]"""
 
 import argparse
 
@@ -10,8 +10,8 @@ def main() -> None:
     p.add_argument("entrada", help="arquivo de áudio (mp3, wav, m4a…) ou link do YouTube")
     p.add_argument("--saida", default="saida", help="pasta onde salvar a cifra (padrão: ./saida)")
     p.add_argument("--idioma", default="pt", help="idioma da letra: pt, en, es… ou 'auto' (padrão: pt)")
-    p.add_argument("--modelo", default="small",
-                   help="modelo do Whisper: tiny, base, small, medium, large-v3 (maior = mais preciso e mais lento)")
+    p.add_argument("--modelo", default="large-v3",
+                   help="modelo do Whisper: tiny, base, small, medium, large-v3, turbo (maior = mais preciso e mais lento)")
     p.add_argument("--sem-separacao", action="store_true", help="não separar a voz (mais rápido, menos preciso)")
     p.add_argument("--preciso", action="store_true",
                    help="separação da voz em 2 passadas (mais lenta)")

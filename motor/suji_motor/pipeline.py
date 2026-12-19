@@ -45,7 +45,7 @@ def transcrever_musica(
     entrada: str,
     pasta_saida: str | Path = "saida",
     idioma: str | None = "pt",
-    modelo_letra: str = "small",
+    modelo_letra: str = "large-v3",
     separar: bool = True,
     dispositivo: str = "auto",
     deslocamentos: int = 1,

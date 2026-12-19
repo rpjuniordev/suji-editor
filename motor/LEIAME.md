@@ -19,7 +19,7 @@ A cifra sai em `Documentos\Suji\Cifras` (a mesma pasta Documentos que você usa,
 Na primeira vez ele baixa os modelos de IA (mais ~1 GB), então demora mais.
 
 ## Opções (para usar no Prompt de Comando)
-- `--modelo medium` ou `--modelo large-v3`: letra mais precisa, porém mais lenta (padrão: `small`).
+- `--modelo medium` ou `--modelo large-v3`: letra mais precisa, porém mais lenta (padrão: `large-v3`, o mais preciso; `turbo` é mais rápido).
 - `--idioma en` (ou `auto`): para músicas em outro idioma (padrão: `pt`).
 - `--sem-separacao`: pula a separação da voz (bem mais rápido, menos preciso).
 - `--dispositivo cuda`: usa placa de vídeo NVIDIA, se tiver.

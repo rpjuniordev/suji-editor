@@ -8,7 +8,7 @@ Componente                      Para que serve                      Licença
 ------------------------------- ----------------------------------- ---------------------------
 lv-chordia                      reconhecer os acordes               MIT
 faster-whisper / CTranslate2    transcrever a letra                 MIT
-Modelo Whisper "small"          (baixado no primeiro uso)           MIT
+Modelo Whisper "large-v3"       (baixado no primeiro uso)           MIT
 Demucs (modelo htdemucs)        separar a voz dos instrumentos      MIT
 PyTorch / torchaudio            base do Demucs                      BSD / Apache-2.0
 librosa, NumPy, SciPy           análise do áudio (tom, BPM)         ISC / BSD

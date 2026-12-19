@@ -259,7 +259,7 @@ _trava = threading.Lock()   # um de cada vez: duas transcrições juntas disputa
 class Pedido(BaseModel):
     entrada: str
     idioma: str = "pt"
-    modelo: str = "small"
+    modelo: str = "large-v3"
 
 
 @app.post("/api/upload")

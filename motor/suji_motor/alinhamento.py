@@ -72,6 +72,7 @@ def montar(linhas: list[Linha], acordes: list[Acorde], idioma: str = "pt") -> li
     cifra: list[LinhaCifra] = []
     restantes = list(acordes)
     instrumental: list[Acorde] = []
+    soando: Acorde | None = None
 
     def fechar_instrumental():
         if instrumental:
@@ -84,7 +85,8 @@ def montar(linhas: list[Linha], acordes: list[Acorde], idioma: str = "pt") -> li
     for i, linha in enumerate(linhas):
         # Acordes tocados antes de a voz entrar nesta linha formam um trecho instrumental.
         while restantes and restantes[0].inicio < linha.inicio - ANTECIPACAO:
-            instrumental.append(restantes.pop(0))
+            soando = restantes.pop(0)
+            instrumental.append(soando)
         fechar_instrumental()
 
         proxima = linhas[i + 1].inicio - ANTECIPACAO if i + 1 < len(linhas) else float("inf")
@@ -92,6 +94,11 @@ def montar(linhas: list[Linha], acordes: list[Acorde], idioma: str = "pt") -> li
         # Pausa longa (>= 4 s): viram trecho instrumental.
         limite = proxima if proxima - linha.fim < 4 else linha.fim + 0.3
         lc = LinhaCifra("letra", linha.texto, linha.inicio, linha.fim)
+        # Acorde que vem soando de antes e continua quando a voz entra: aparece no começo da
+        # linha, para a linha não ficar sem acorde (ex.: "Um trono vazio" sobre o G da intro).
+        if soando and soando.fim > linha.inicio + 0.3 and not (restantes and restantes[0].inicio <= linha.inicio + 0.6):
+            fim = min(soando.fim, restantes[0].inicio) if restantes else soando.fim
+            lc.acordes.append(AcordeNaLinha(soando.nome, 0, linha.inicio, fim, soando.confianca, soando.alternativa))
         while restantes and restantes[0].inicio < limite:
             a = restantes.pop(0)
             if a.inicio <= linha.fim:
@@ -99,6 +106,7 @@ def montar(linhas: list[Linha], acordes: list[Acorde], idioma: str = "pt") -> li
             else:
                 pos = len(linha.texto) + 1
             lc.acordes.append(AcordeNaLinha(a.nome, pos, a.inicio, a.fim, a.confianca, a.alternativa))
+            soando = a
         cifra.append(lc)
     instrumental.extend(restantes)
     fechar_instrumental()
