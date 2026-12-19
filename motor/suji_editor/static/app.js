@@ -1022,6 +1022,7 @@ document.addEventListener("keydown", (e) => {
   else if (e.ctrlKey && e.key.toLowerCase() === "z" && !digitando) { e.preventDefault(); desfazer(); }
   else if (e.key === "Escape") { fecharConstrutor(); $("#modal-nova").hidden = true; }
   else if (e.key === "Enter" && !$("#construtor").hidden && !digitando) $("#c-ok").click();
+  else if (e.key === "Delete" && !$("#construtor").hidden && !digitando && !$("#c-remover").hidden) { e.preventDefault(); $("#c-remover").click(); }
   else if (e.code === "Space" && !digitando && est.cifra) { e.preventDefault(); $("#p-tocar").click(); }
   else if (!digitando && est.cifra && !e.ctrlKey && !e.altKey && !e.metaKey && $("#construtor").hidden) {
     if (e.key === "ArrowLeft") { e.preventDefault(); pular(-salto()); }
