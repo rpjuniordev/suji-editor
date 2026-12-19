@@ -8,6 +8,7 @@ from types import SimpleNamespace
 from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
+from reportlab.lib.utils import simpleSplit
 from reportlab.pdfgen import canvas
 
 from suji_motor.alinhamento import linha_de_acordes
@@ -115,6 +116,24 @@ def gerar_pdf(cifra: dict, destino: Path, capo: int = 0) -> Path:
     notas = (meta.get("notas") or "").strip()
 
     F = _registrar_fontes()
+    # Notas de rodapé: centralizadas no pé da última página (quebradas na largura útil).
+    linhas_notas: list[str] = []
+    for parte in notas.splitlines():
+        linhas_notas += simpleSplit(parte, F["sans-i"], 9.5, util) or [""]
+    alt_notas = (len(linhas_notas) * 12 + 14) if linhas_notas else 0
+    if alt_notas:
+        def altura_blocos(pag, primeira):
+            return sum(sum(4 if t == "respiro" else ENTRELINHA for t, _ in b) + (6 if any(t.startswith("secao") for t, _ in b) else 0) for b in pag)
+        def sobra(i):
+            return (topo_primeira if i == 0 else topo) - altura_blocos(paginas[i], i == 0) - (MARGEM + 20)
+        # Se a última folha não tem espaço, leva os últimos blocos (nunca só as notas) para uma folha nova.
+        if sobra(len(paginas) - 1) < alt_notas:
+            nova: list = []
+            while paginas[-1] and sobra(len(paginas) - 1) < alt_notas:
+                nova.insert(0, paginas[-1].pop())
+            if not paginas[-1]:
+                paginas.pop()
+            paginas.append(nova)
     # 3) Desenha.
     c = canvas.Canvas(str(destino), pagesize=A4)
     c.setTitle(f"{meta.get('titulo', '')} - {meta.get('artista', '')}")
@@ -176,15 +195,15 @@ def gerar_pdf(cifra: dict, destino: Path, capo: int = 0) -> Path:
                     c.setFont(fonte, tam)
                     c.setFillColor(COR_ACORDE if tipo == "acordes" else COR_TEXTO)
                     c.drawString(MARGEM, y, texto)
-        if n == total and notas:
-            y -= 22
+        if n == total and linhas_notas:
+            yn = MARGEM + 10 + (len(linhas_notas) - 1) * 12
+            c.setStrokeColor(HexColor("#DDDDDD"))
+            c.line(largura / 2 - 40, yn + 14, largura / 2 + 40, yn + 14)
             c.setFont(F["sans-i"], 9.5)
             c.setFillColor(COR_SECAO)
-            for parte in notas.splitlines():
-                if y < MARGEM + 20:
-                    break
-                c.drawString(MARGEM, y, parte)
-                y -= 12
+            for parte in linhas_notas:
+                c.drawCentredString(largura / 2, yn, parte)
+                yn -= 12
         c.setFont(F["sans"], 8)
         c.setFillColor(HexColor("#999999"))
         c.drawRightString(largura - MARGEM, MARGEM - 6, f"Sūji  ·  {n}/{total}")
