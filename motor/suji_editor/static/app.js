@@ -717,10 +717,40 @@ function desenharConstrutor() {
   $("#c-violao").innerHTML = A.svgViolao(A.desenhoViolao(ac), 1.25);
   $("#c-teclado").innerHTML = A.svgTeclado(ac);
 }
-function fecharConstrutor() { $("#construtor").hidden = true; C.cb = null; }
+function fecharConstrutor() {
+  if (previa) { clearTimeout(previa); previa = null; if (!$("#construtor").hidden) audio.pause(); }
+  $("#construtor").hidden = true; C.cb = null;
+}
 $("#c-bemol").onchange = desenharConstrutor;
 $("#c-ouvir").onclick = () => A.tocarAcorde(C.ac);
 $("#c-fechar").onclick = fecharConstrutor;
+// Ajuste fino do tempo do acorde: 1 s por clique (segurando repete) e "ouvir daqui".
+let previa = null;
+function ouvirDaqui() {
+  if (C.t === null) return;
+  clearTimeout(previa);
+  audio.currentTime = C.t; audio.play();
+  previa = setTimeout(() => { audio.pause(); audio.currentTime = C.t ?? audio.currentTime; }, 1800);
+}
+function ajustarSinc(passo) {
+  if (C.t === null) return;
+  C.t = Math.min(Math.max(0, C.t + passo), audio.duration || C.t);
+  $("#c-sinc").checked = true;
+  $("#c-sinc-t").textContent = fmtTempo(C.t);
+  clearTimeout(previa); audio.pause(); audio.currentTime = C.t;
+  previa = setTimeout(ouvirDaqui, 450); // ouve o trecho quando você para de ajustar
+}
+[["#c-sinc-menos", -1], ["#c-sinc-mais", 1]].forEach(([id, passo]) => {
+  let repetir = null;
+  const parar = () => { clearInterval(repetir); clearTimeout(repetir); repetir = null; };
+  $(id).addEventListener("pointerdown", (e) => {
+    e.preventDefault(); ajustarSinc(passo);
+    repetir = setTimeout(() => (repetir = setInterval(() => ajustarSinc(passo), 300)), 500);
+  });
+  ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => $(id).addEventListener(ev, parar));
+  $(id).addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); ajustarSinc(passo); } });
+});
+$("#c-sinc-ouvir").onclick = ouvirDaqui;
 $("#c-ok").onclick = () => {
   const cb = C.cb, nome = A.escrever(C.ac, $("#c-bemol").checked);
   const t = C.t !== null && $("#c-sinc").checked ? C.t : null;

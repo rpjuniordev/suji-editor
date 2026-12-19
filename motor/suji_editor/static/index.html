@@ -135,7 +135,11 @@
     <div class="c-nivel c-desenhos"><div id="c-violao"></div><div id="c-teclado"></div></div>
   </div>
   <div class="c-rodape">
-    <label id="c-sinc-rot" class="alternar" hidden title="O acorde passa a valer a partir deste ponto do áudio"><input type="checkbox" id="c-sinc"> Sincronizar com o áudio em <b id="c-sinc-t">0:00</b></label>
+    <div id="c-sinc-rot" hidden><label class="alternar" title="O acorde passa a valer a partir deste ponto do áudio"><input type="checkbox" id="c-sinc"> Sincronizar com o áudio em</label>
+      <button type="button" id="c-sinc-menos" class="c-ajuste" title="1 s mais cedo (segure para repetir)" aria-label="1 segundo mais cedo"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <b id="c-sinc-t">0:00</b>
+      <button type="button" id="c-sinc-mais" class="c-ajuste" title="1 s mais tarde (segure para repetir)" aria-label="1 segundo mais tarde"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button type="button" id="c-sinc-ouvir" class="c-ajuste" title="Ouvir a partir deste ponto" aria-label="Ouvir a partir deste ponto"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.2v13.6a1 1 0 0 0 1.53.85l10.6-6.8a1 1 0 0 0 0-1.7L9.53 4.35A1 1 0 0 0 8 5.2z"/></svg></button></div>
     <span class="espaco"></span>
     <button id="c-ok" class="primario">Aplicar</button></div>
 </div>
