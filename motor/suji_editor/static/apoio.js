@@ -1,7 +1,7 @@
 // Apoio voluntário ao Sūji via Pix e aviso de autoria.
 // >>> Para trocar a chave Pix, mude só APOIO.chave abaixo. Vazia = o botão "Apoie" não aparece. <<<
 const APOIO = {
-  chave: "",              // chave Pix (e-mail, celular +55..., CPF, CNPJ ou aleatória)
+  chave: "0c4bccea-d8e2-4860-ad8f-464a010a6acf", // chave Pix (e-mail, celular +55..., CPF, CNPJ ou aleatória)
   nome: "Ronaldo Jr",     // nome que aparece no QR Code (o banco mostra o nome real da conta)
   cidade: "BRASIL",
   frase: "O Sūji é feito por Rpjunior (Ronaldo Junior), de forma independente, e é gratuito e sempre vai ser. Se ele te ajudou, você pode apoiar o desenvolvimento com qualquer valor pelo Pix. É voluntário e não libera nenhuma função extra: é só um obrigado.",
