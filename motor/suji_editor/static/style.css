@@ -160,7 +160,14 @@ h3 { margin: 4px 0 8px; font-size: 13px; text-transform: uppercase; letter-spaci
 .c-niveis button.sel { background: #3a2a0a; border-color: var(--acorde); color: var(--acorde); }
 .grade-notas button.fora { opacity: .45; }
 .c-desenhos { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.c-rodape { display: flex; justify-content: flex-end; margin-top: 10px; }
+.c-rodape { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 10px; }
+.c-rodape .espaco { flex: 1; }
+#c-sinc-rot { color: var(--apagado); font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+#c-sinc-rot[hidden] { display: none; }
+#c-sinc-rot b { font-family: var(--mono); color: var(--status); font-weight: 600; }
+#c-ouvir { display: inline-flex; align-items: center; gap: 6px; }
+#c-ouvir svg, #c-fechar svg { width: 15px; height: 15px; color: var(--acorde); }
+#c-fechar { display: inline-flex; align-items: center; padding: 6px 8px; }
 
 /* Modal */
 .modal { position: fixed; inset: 0; background: #000a; z-index: 60; display: flex; align-items: center; justify-content: center; }

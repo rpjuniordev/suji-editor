@@ -354,6 +354,7 @@ for (const [k, s] of Object.entries(CAMPOS)) {
 
 // ------------------------------------------------------------------ desenho da cifra
 function desenhar() {
+  est.ordem = null; est.tocandoChave = null; // tempos ou acordes podem ter mudado
   const folha = $("#folha");
   folha.innerHTML = "";
   folha.classList.toggle("sem-duvidas", !$("#mostrar-duvidas").checked);
@@ -415,9 +416,11 @@ function desenharLinha(ln, i) {
     ln.acordes.forEach((ac, k) => fila.append(spanAcorde(ln, k, null)));
     const mais = el("button", "", "＋");
     mais.title = "Adicionar acorde";
-    mais.onclick = () => abrirConstrutor(mais, null, (nome) => {
+    mais.onclick = () => abrirConstrutor(mais, null, (nome, t) => {
       lembrar();
-      ln.acordes.push({ nome, pos: 0, inicio: ln.fim, fim: ln.fim, confianca: 1, alternativa: "" });
+      const ac = { nome: guardar(nome), pos: 0, inicio: ln.fim, fim: ln.fim, confianca: 1, alternativa: "" };
+      ln.acordes.push(ac);
+      if (t !== null) sincronizar(ln, ac, t);
       desenhar();
     });
     fila.append(mais);
@@ -436,9 +439,11 @@ function desenharLinha(ln, i) {
       if (ev.target !== fila) return;
       const col = Math.max(0, Math.round((ev.clientX - fila.getBoundingClientRect().left) / est.chW));
       const anterior = [...ln.acordes].reverse().find((a) => a.pos <= col);
-      abrirConstrutor(ev, anterior ? exibir(anterior.nome) : (est.cifra.metadados.tom || "C"), (nome) => {
+      abrirConstrutor(ev, anterior ? exibir(anterior.nome) : (est.cifra.metadados.tom || "C"), (nome, t) => {
         lembrar();
-        ln.acordes.push({ nome, pos: col, inicio: ln.inicio, fim: ln.fim, confianca: 1, alternativa: "" });
+        const ac = { nome: guardar(nome), pos: col, inicio: ln.inicio, fim: ln.fim, confianca: 1, alternativa: "" };
+        ln.acordes.push(ac);
+        if (t !== null) sincronizar(ln, ac, t);
         desenhar();
       }, null, true);
     });
@@ -505,10 +510,13 @@ function spanAcorde(ln, k, col) {
         ac.pos = +s.dataset.novo;
         desenhar();
       } else {
-        abrirConstrutor(s, nome, (novo) => {
+        abrirConstrutor(s, nome, (novo, t) => {
           lembrar();
           if (novo === null) ln.acordes.splice(k, 1);
-          else Object.assign(ac, { nome: guardar(novo), confianca: 1, alternativa: "" });
+          else {
+            Object.assign(ac, { nome: guardar(novo), confianca: 1, alternativa: "" });
+            if (t !== null) sincronizar(ln, ac, t);
+          }
           desenhar();
         }, ac.alternativa ? exibir(ac.alternativa) : null);
       }
@@ -628,12 +636,34 @@ function seguirAcorde(t) {
   if (!est.mouseNoAcorde) mostrarAcorde(exibir(ordem[i].a.nome), null, true);
 }
 
+// Dá ao acorde o tempo do áudio (onde o player está, tocando ou pausado), para ele
+// acender no "Tocando agora" e no Sūji Player na hora certa.
+function sincronizar(ln, ac, t) {
+  const outros = acordesEmOrdem().map((x) => x.a).filter((a) => a !== ac);
+  const prox = outros.find((a) => a.inicio > t + 0.01);
+  ac.inicio = t;
+  ac.fim = prox ? prox.inicio : Math.max(t + 0.5, audio.duration || ln.fim || t);
+  // O acorde que tocava antes passa a terminar aqui.
+  outros.forEach((a) => { if (a.inicio < t && (a.fim ?? Infinity) > t) a.fim = t; });
+  // A linha passa a cobrir esse tempo; linha nova (sem duração) começa no acorde.
+  const semDuracao = ln.inicio === undefined || ln.fim === undefined || ln.fim - ln.inicio < 0.3;
+  const outrosDaLinha = ln.acordes.filter((a) => a !== ac && a.inicio !== undefined && a.inicio !== ln.inicio);
+  if (semDuracao && !outrosDaLinha.length) { ln.inicio = t; ln.fim = Math.max(t, ac.fim); }
+  else { ln.inicio = Math.min(ln.inicio ?? t, t); ln.fim = Math.max(ln.fim ?? t, t); }
+  est.ordem = null;
+}
+
 // ------------------------------------------------------------------ construtor em cascata
-const C = { ac: null, cb: null };
+const C = { ac: null, cb: null, t: null };
 function abrirConstrutor(alvo, nome, cb, sugestao = null, novo = false) {
   const ac = A.ler(nome || "C") || A.ler("C");
   C.ac = { raiz: ac.raiz, tipo: ac.tipo, ext: [...ac.ext], baixo: ac.baixo };
   C.cb = cb;
+  // Tempo do player no momento em que o construtor abre (ex.: pausado na palavra "senhor").
+  C.t = temAudio() ? audio.currentTime : null;
+  $("#c-sinc-rot").hidden = C.t === null;
+  $("#c-sinc").checked = C.t !== null && novo;
+  if (C.t !== null) $("#c-sinc-t").textContent = fmtTempo(C.t);
   $("#c-bemol").checked = ac.bemol || bemolDoTom();
   $("#c-remover").hidden = novo || nome === null;
   const sug = $("#c-sugestao"); sug.innerHTML = "";
@@ -691,8 +721,12 @@ function fecharConstrutor() { $("#construtor").hidden = true; C.cb = null; }
 $("#c-bemol").onchange = desenharConstrutor;
 $("#c-ouvir").onclick = () => A.tocarAcorde(C.ac);
 $("#c-fechar").onclick = fecharConstrutor;
-$("#c-ok").onclick = () => { const cb = C.cb; const nome = A.escrever(C.ac, $("#c-bemol").checked); fecharConstrutor(); cb && cb(nome); };
-$("#c-remover").onclick = () => { const cb = C.cb; fecharConstrutor(); cb && cb(null); };
+$("#c-ok").onclick = () => {
+  const cb = C.cb, nome = A.escrever(C.ac, $("#c-bemol").checked);
+  const t = C.t !== null && $("#c-sinc").checked ? C.t : null;
+  fecharConstrutor(); cb && cb(nome, t);
+};
+$("#c-remover").onclick = () => { const cb = C.cb; fecharConstrutor(); cb && cb(null, null); };
 document.addEventListener("pointerdown", (e) => {
   const box = $("#construtor");
   if (!box.hidden && !box.contains(e.target) && !e.target.closest(".acorde, .fila-acordes, .instrumental button")) fecharConstrutor();
