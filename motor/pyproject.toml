@@ -1,6 +1,6 @@
 [project]
 name = "suji-motor"
-version = "0.9.10"
+version = "0.9.11"
 description = "Sūji: gera cifras (letra + acordes) a partir de áudio ou link do YouTube"
 requires-python = ">=3.10,<3.13"
 authors = [{ name = "Rpjunior" }]
