@@ -97,7 +97,23 @@ h3 { margin: 4px 0 8px; font-size: 13px; text-transform: uppercase; letter-spaci
 .tempo { font-family: var(--mono); color: var(--apagado); font-size: 12px; text-align: center; margin: 4px 0; }
 .controles { display: flex; gap: 8px; align-items: center; justify-content: center; }
 .redondo { width: 46px; height: 46px; border-radius: 50%; background: var(--acao); border: none; color: #fff; font-size: 18px; }
-.salto { width: 36px; height: 36px; border-radius: 50%; padding: 0; font-size: 14px; line-height: 1; }
+.salto { width: 36px; height: 36px; border-radius: 50%; padding: 0; display: inline-flex; align-items: center; justify-content: center; color: var(--acorde); }
+.salto svg { width: 16px; height: 16px; fill: currentColor; }
+.salto:hover { border-color: var(--acorde); }
+.redondo { display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+.redondo svg { width: 20px; height: 20px; fill: currentColor; }
+#p-loop { display: inline-flex; align-items: center; gap: 6px; }
+#p-loop svg { width: 15px; height: 15px; color: var(--acorde); }
+.volume { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.icone-vol { background: none; border: none; padding: 2px; color: var(--acorde); display: inline-flex; }
+.icone-vol svg { width: 20px; height: 20px; }
+.icone-vol .mudo { display: none; }
+.icone-vol.mudo .mudo { display: inline; }
+.icone-vol.mudo .onda1, .icone-vol.mudo .onda2, .icone-vol.baixo .onda2 { display: none; }
+.icone-vol.mudo { color: var(--apagado); }
+#p-volume { flex: 1; padding: 0; border: none; background: none; accent-color: var(--acorde); cursor: pointer; }
+#p-volume:focus { outline: none; }
+#p-volume-num { font-family: var(--mono); font-size: 12px; color: var(--apagado); width: 38px; text-align: right; }
 #painel-player .controles + .controles { margin-top: 8px; }
 #p-loop.ligado { background: #3a2a0a; border-color: var(--acorde); color: var(--acorde); }
 .vel { display: flex; justify-content: space-between; align-items: center; color: var(--apagado); font-size: 12px; margin-top: 8px; }
@@ -222,3 +238,4 @@ h3 { margin: 4px 0 8px; font-size: 13px; text-transform: uppercase; letter-spaci
 .botao.destaque { background: var(--acao); border-color: var(--acao); color: #fff; font-weight: 600; }
 .botao.destaque:hover { filter: brightness(1.1); border-color: var(--acao); }
 .janela a { color: var(--acorde); }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--acorde); }

@@ -89,12 +89,13 @@
       <canvas id="onda" width="300" height="70"></canvas>
       <div class="tempo"><span id="tempo-atual">0:00</span> / <span id="tempo-total">0:00</span></div>
       <div class="controles">
-        <button id="p-inicio" class="salto" title="Voltar ao início (Home)" aria-label="Voltar ao início">⏮</button>
-        <button id="p-voltar" class="salto" title="Voltar 5 s (←)" aria-label="Voltar 5 segundos">⏪</button>
-        <button id="p-tocar" class="redondo" title="Tocar/pausar (espaço)">▶</button>
-        <button id="p-avancar" class="salto" title="Avançar 5 s (→)" aria-label="Avançar 5 segundos">⏩</button>
+        <button id="p-inicio" class="salto" title="Voltar ao início (Home)" aria-label="Voltar ao início"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="2.5" height="14" rx="1"/><path d="M19 5.5v13a1 1 0 0 1-1.5.86L9 13.2a1.4 1.4 0 0 1 0-2.4l8.5-6.16A1 1 0 0 1 19 5.5z"/></svg></button>
+        <button id="p-voltar" class="salto" title="Voltar 5 s (←)" aria-label="Voltar 5 segundos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.5 6v12a1 1 0 0 1-1.6.8L2.6 12.8a1 1 0 0 1 0-1.6l7.3-6a1 1 0 0 1 1.6.8zM21.5 6v12a1 1 0 0 1-1.6.8l-7.3-6a1 1 0 0 1 0-1.6l7.3-6a1 1 0 0 1 1.6.8z"/></svg></button>
+        <button id="p-tocar" class="redondo" title="Tocar/pausar (espaço)" aria-label="Tocar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.53.85l10.6-6.8a1 1 0 0 0 0-1.7L9.53 4.35A1 1 0 0 0 8 5.2z"/></svg></button>
+        <button id="p-avancar" class="salto" title="Avançar 5 s (→)" aria-label="Avançar 5 segundos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 6v12a1 1 0 0 0 1.6.8l7.3-6a1 1 0 0 0 0-1.6l-7.3-6a1 1 0 0 0-1.6.8zM2.5 6v12a1 1 0 0 0 1.6.8l7.3-6a1 1 0 0 0 0-1.6l-7.3-6a1 1 0 0 0-1.6.8z"/></svg></button>
       </div>
-      <div class="controles"><button id="p-loop" title="Repetir a linha atual">🔁 Repetir linha</button></div>
+      <div class="controles"><button id="p-loop" title="Repetir a linha atual"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg><span>Repetir linha</span></button></div>
+      <div class="volume"><button id="p-mudo" class="icone-vol" title="Silenciar (M)" aria-label="Silenciar"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path class="onda1" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="onda2" d="M18.5 5.5a9 9 0 0 1 0 13"/><path class="mudo" d="M16 9l6 6M22 9l-6 6"/></svg></button><input id="p-volume" type="range" min="0" max="100" step="1" value="100" aria-label="Volume" title="Volume"><span id="p-volume-num">100%</span></div>
       <label class="vel">Pular <select id="p-salto"><option value="5">5 segundos</option><option value="10">10 segundos</option></select></label>
       <label class="vel">Velocidade <select id="p-vel"><option value="1">100%</option><option value="0.85">85%</option><option value="0.75" selected>75% (no loop)</option><option value="0.6">60%</option></select></label>
       <label class="alternar"><input type="checkbox" id="p-seguir" checked> Rolar a cifra junto</label>

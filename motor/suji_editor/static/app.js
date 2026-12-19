@@ -775,8 +775,32 @@ $("#p-avancar").onclick = () => pular(salto());
 $("#p-salto").value = localStorage.getItem("suji.salto") || "5";
 $("#p-salto").onchange = () => { localStorage.setItem("suji.salto", $("#p-salto").value); rotularSalto(); };
 rotularSalto();
-audio.onplay = () => ($("#p-tocar").textContent = "❚❚");
-audio.onpause = () => ($("#p-tocar").textContent = "▶");
+const ICONE_PLAY = $("#p-tocar").innerHTML;
+const ICONE_PAUSA = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>';
+audio.onplay = () => { $("#p-tocar").innerHTML = ICONE_PAUSA; $("#p-tocar").setAttribute("aria-label", "Pausar"); };
+audio.onpause = () => { $("#p-tocar").innerHTML = ICONE_PLAY; $("#p-tocar").setAttribute("aria-label", "Tocar"); };
+// Volume próprio do Sūji (não mexe no volume do sistema); lembrado entre aberturas.
+function aplicarVolume() {
+  const v = parseInt($("#p-volume").value, 10);
+  audio.volume = v / 100;
+  audio.muted = est.mudo || v === 0;
+  $("#p-volume-num").textContent = `${v}%`;
+  const b = $("#p-mudo");
+  b.classList.toggle("mudo", audio.muted);
+  b.classList.toggle("baixo", !audio.muted && v < 50);
+  b.title = audio.muted ? "Ligar o som (M)" : "Silenciar (M)";
+  b.setAttribute("aria-label", audio.muted ? "Ligar o som" : "Silenciar");
+}
+function alternarMudo() {
+  if (parseInt($("#p-volume").value, 10) === 0) { $("#p-volume").value = 50; est.mudo = false; }
+  else est.mudo = !est.mudo;
+  aplicarVolume();
+}
+est.mudo = false;
+$("#p-volume").value = localStorage.getItem("suji.volume") ?? "100";
+$("#p-volume").oninput = () => { est.mudo = false; localStorage.setItem("suji.volume", $("#p-volume").value); aplicarVolume(); };
+$("#p-mudo").onclick = alternarMudo;
+aplicarVolume();
 audio.onloadedmetadata = () => ($("#tempo-total").textContent = fmtTempo(audio.duration));
 
 function faixaDaLinha(i) {
@@ -899,6 +923,7 @@ document.addEventListener("keydown", (e) => {
     if (e.key === "ArrowLeft") { e.preventDefault(); pular(-salto()); }
     else if (e.key === "ArrowRight") { e.preventDefault(); pular(salto()); }
     else if (e.key === "Home") { e.preventDefault(); irAoInicio(); }
+    else if (e.key.toLowerCase() === "m") { e.preventDefault(); alternarMudo(); }
   }
 });
 window.addEventListener("resize", () => { if (est.cifra) { medirCaractere(); desenhar(); desenharOnda(); } });
