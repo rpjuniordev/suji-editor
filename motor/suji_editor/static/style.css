@@ -70,7 +70,9 @@ input:focus, textarea:focus, select:focus { outline: 1px solid var(--acorde); bo
 #folha-wrap { flex: 1; overflow: auto; background: var(--superficie); border-radius: 12px; padding: 18px 26px 60px; }
 #folha { font-family: var(--mono); font-size: var(--tam-cifra); line-height: 1.25; }
 .linha { position: relative; padding: 2px 6px; border-radius: 6px; margin-bottom: 14px; }
-.linha.atual { background: #2a2210; box-shadow: inset 3px 0 0 var(--acorde); }
+.linha.atual { background: #2a2210; box-shadow: inset 3px 0 0 var(--acorde), 0 0 0 1px var(--acorde); }
+/* Com a música parada, o destaque acompanha o mouse para achar a linha (mais suave que a linha atual). */
+body:not(.audio-tocando) .linha:not(.atual):hover { background: #221b0e; box-shadow: inset 3px 0 0 rgba(255, 176, 32, .55), 0 0 0 1px rgba(255, 176, 32, .55); }
 .linha:hover .acoes-linha { opacity: 1; }
 .secao { font-family: var(--sans); font-weight: 600; color: var(--status); font-size: 13px; margin: 14px 0 4px; cursor: pointer; }
 .secao.vazia { color: #666; opacity: 0; position: absolute; left: 6px; top: -15px; margin: 0; font-size: 11px; }

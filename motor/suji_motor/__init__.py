@@ -3,4 +3,4 @@
 from .pipeline import transcrever_musica
 
 __all__ = ["transcrever_musica"]
-__version__ = "0.9.9"
+__version__ = "0.9.10"

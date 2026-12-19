@@ -881,8 +881,8 @@ $("#p-salto").onchange = () => { localStorage.setItem("suji.salto", $("#p-salto"
 rotularSalto();
 const ICONE_PLAY = $("#p-tocar").innerHTML;
 const ICONE_PAUSA = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>';
-audio.onplay = () => { $("#p-tocar").innerHTML = ICONE_PAUSA; $("#p-tocar").setAttribute("aria-label", "Pausar"); };
-audio.onpause = () => { $("#p-tocar").innerHTML = ICONE_PLAY; $("#p-tocar").setAttribute("aria-label", "Tocar"); };
+audio.onplay = () => { document.body.classList.add("audio-tocando"); $("#p-tocar").innerHTML = ICONE_PAUSA; $("#p-tocar").setAttribute("aria-label", "Pausar"); };
+audio.onpause = () => { document.body.classList.remove("audio-tocando"); $("#p-tocar").innerHTML = ICONE_PLAY; $("#p-tocar").setAttribute("aria-label", "Tocar"); };
 // Volume próprio do Sūji (não mexe no volume do sistema); lembrado entre aberturas.
 function aplicarVolume() {
   const v = parseInt($("#p-volume").value, 10);
