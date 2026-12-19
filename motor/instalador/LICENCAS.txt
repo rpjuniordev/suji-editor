@@ -18,6 +18,7 @@ mutagen                         ler nome/artista do arquivo         GPL-2.0+
 yt-dlp (+ Deno)                 baixar o áudio de um link           Unlicense (Deno: MIT)
 FFmpeg (via imageio-ffmpeg)     converter áudio                     LGPL/GPL (programa separado)
 FastAPI, uvicorn, multipart     servidor interno do editor          MIT / BSD-3 / Apache-2.0
+qrcode-generator (K. Arase)     QR Code do Pix na janela "Apoie"    MIT
 pywebview                       janela do editor                    BSD-3-Clause
 Qt / PyQt6 (só no Linux)        janela do editor no Linux           GPL-3.0 (Qt: LGPL-3.0)
 ReportLab                       gerar o PDF                         BSD

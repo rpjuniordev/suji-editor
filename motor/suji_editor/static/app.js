@@ -1016,7 +1016,7 @@ async function acompanhar(id) {
 
 // ------------------------------------------------------------------ teclado
 document.addEventListener("keydown", (e) => {
-  if ($("#excluir").open || $("#config").open) return; // as janelas cuidam das próprias teclas
+  if ($("#excluir").open || $("#config").open || $("#sobre").open || $("#apoio").open) return; // as janelas cuidam das próprias teclas
   const digitando = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable;
   if (e.ctrlKey && e.key.toLowerCase() === "s") { e.preventDefault(); salvar(); }
   else if (e.ctrlKey && e.key.toLowerCase() === "z" && !digitando) { e.preventDefault(); desfazer(); }
@@ -1032,6 +1032,19 @@ document.addEventListener("keydown", (e) => {
 });
 window.addEventListener("resize", () => { if (est.cifra) { medirCaractere(); desenhar(); desenharOnda(); } });
 window.addEventListener("beforeunload", () => { if (est.sujo) navigator.sendBeacon && salvar(true); });
+
+// ------------------------------------------------------------------ sobre e apoio
+montarApoio();
+$("#btn-sobre").onclick = async () => {
+  try { $("#sobreVersao").textContent = (await (await fetch("/api/info")).json()).versao; } catch {}
+  $("#sobre").showModal();
+};
+$("#sobreFechar").onclick = () => $("#sobre").close();
+$("#sobreSite").onclick = (e) => { e.preventDefault(); fetch("/api/abrir-site", { method: "POST" }); };
+const abrirApoio = () => { $("#sobre").close(); $("#apoio").showModal(); };
+$("#btn-apoie").onclick = abrirApoio;
+$("#sobreApoie").onclick = abrirApoio;
+$("#apoioFechar").onclick = () => $("#apoio").close();
 
 // ------------------------------------------------------------------ início
 setTimeout(() => $("#splash").classList.add("saindo"), 2200);

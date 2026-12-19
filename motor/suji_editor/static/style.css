@@ -265,3 +265,22 @@ h3 { margin: 4px 0 8px; font-size: 13px; text-transform: uppercase; letter-spaci
 .botao.destaque:hover { filter: brightness(1.1); border-color: var(--acao); }
 .janela a { color: var(--acorde); }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--acorde); }
+
+/* Autoria e apoio */
+#splash .autoria { position: absolute; bottom: 18px; left: 0; right: 0; margin: 0 auto; max-width: 760px; padding: 0 16px; text-align: center; font-size: 12px; color: #bdbdbd; text-shadow: 0 1px 3px #000; }
+.icone-sobre { display: inline-flex; align-items: center; justify-content: center; }
+.icone-sobre svg { width: 16px; height: 16px; color: var(--acorde); }
+.sobre-topo { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
+.sobre-topo img { width: 56px; height: 56px; }
+.sobre-topo h2 { margin: 0; }
+.sobre-topo p { margin: 2px 0 0; }
+.destaque-autoria { border-left: 3px solid var(--acorde); padding: 8px 12px !important; background: var(--fundo); border-radius: 6px; }
+.apoie { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 4px; background: none; border: 1px solid var(--acorde); color: var(--acorde); border-radius: 999px; padding: 7px 14px; font-weight: 600; }
+.apoie:hover { background: #3a2a0a; }
+.apoie svg { width: 15px; height: 15px; }
+.apoie[hidden], .so-com-pix[hidden] { display: none; }
+.apoio-pix { display: flex; gap: 18px; align-items: center; }
+.apoio-qr { flex: 0 0 180px; background: #fff; border-radius: 10px; padding: 8px; }
+.apoio-qr svg { width: 100%; height: auto; display: block; }
+.apoio-dados { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.apoio-chave { font-family: var(--mono); color: var(--acorde); font-size: 15px; word-break: break-all; }

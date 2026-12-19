@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="splash"><img src="splash.png" alt="Sūji Editor"></div>
+<div id="splash"><img src="splash.png" alt="Sūji Editor"><p class="autoria"></p></div>
 
 <div id="app">
   <!-- Barra lateral -->
@@ -23,6 +23,7 @@
     <div class="rodape-lateral">
       <button id="btn-pasta" class="botao pequeno" type="button" title="Abre a pasta das cifras no Windows">📁 Abrir pasta das cifras</button>
       <button id="btn-config" class="botao pequeno" type="button" title="Configurações" aria-label="Configurações">⚙</button>
+      <button id="btn-sobre" class="botao pequeno icone-sobre" type="button" title="Sobre o Sūji" aria-label="Sobre o Sūji"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/></svg></button>
     </div>
   </aside>
 
@@ -113,6 +114,7 @@
       <h3>Acorde</h3>
       <div id="acorde-hover" class="vazio-acorde">Passe o mouse sobre um acorde</div>
     </div>
+    <button id="btn-apoie" class="apoie so-com-pix" type="button" hidden title="Apoiar o Sūji com qualquer valor pelo Pix"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 20.3l-1.3-1.2C5.9 14.8 3 12.1 3 8.8 3 6.1 5.1 4 7.8 4c1.5 0 3 .7 4.2 1.9C13.2 4.7 14.7 4 16.2 4 18.9 4 21 6.1 21 8.8c0 3.3-2.9 6-7.7 10.3z"/></svg><span>Apoie o Sūji</span></button>
   </aside>
 </div>
 
@@ -173,6 +175,40 @@
   <button id="tipoSuji" type="button">Arquivo .suji (cifra + áudio)…</button>
 </div>
 
+<!-- Sobre -->
+<dialog id="sobre" class="janela" aria-labelledby="sobreTopo">
+  <div class="sobre-topo"><img src="logo.svg" alt=""><div><h2 id="sobreTopo">Sūji Editor</h2><p class="suave">Versão <span id="sobreVersao"></span></p></div></div>
+  <div class="janela-corpo">
+    <p class="autoria destaque-autoria"></p>
+    <p>Software livre sob a licença GNU GPL v3.0: pode ser usado, estudado e modificado. Quem distribuir o Sūji, mesmo modificado, tem que manter os créditos e entregar o código-fonte sob a mesma licença.</p>
+    <p class="suave">Site oficial: <a href="#" id="sobreSite">github.com/rpjuniordev/suji-editor</a></p>
+    <div class="janela-botoes">
+      <button id="sobreApoie" class="botao pequeno so-com-pix" type="button" hidden>Apoie o Sūji</button>
+      <button id="sobreFechar" class="botao pequeno destaque" type="button">Fechar</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Apoie -->
+<dialog id="apoio" class="janela" aria-labelledby="apoioTopo">
+  <h2 id="apoioTopo">Apoie o Sūji</h2>
+  <div class="janela-corpo">
+    <p id="apoioFrase"></p>
+    <div class="apoio-pix">
+      <div id="apoioQr" class="apoio-qr"></div>
+      <div class="apoio-dados">
+        <p class="suave">Aponte a câmera do app do seu banco para o QR Code, ou use a chave Pix:</p>
+        <p class="apoio-chave" id="apoioChave"></p>
+        <button id="apoioCopiarChave" class="botao pequeno" type="button">Copiar chave Pix</button>
+        <button id="apoioCopiarCodigo" class="botao pequeno" type="button">Copiar Pix copia e cola</button>
+        <p class="suave">Você escolhe o valor no app do banco.</p>
+      </div>
+    </div>
+    <p class="suave">Obrigado por usar o Sūji!</p>
+    <div class="janela-botoes"><button id="apoioFechar" class="botao pequeno destaque" type="button">Fechar</button></div>
+  </div>
+</dialog>
+
 <!-- Configurações -->
 <dialog id="config" class="janela" aria-labelledby="configTopo">
   <h2 id="configTopo">Configurações</h2>
@@ -215,6 +251,8 @@
 </dialog>
 
 <div id="aviso" hidden></div>
+<script src="qrcode.js"></script>
+<script src="apoio.js"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

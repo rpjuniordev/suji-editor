@@ -461,6 +461,14 @@ class Externo(BaseModel):
     caminho: str | None = None
 
 
+@app.post("/api/abrir-site")
+def abrir_site():
+    """Abre a página oficial do Sūji no navegador (endereço fixo)."""
+    import webbrowser
+    webbrowser.open("https://github.com/rpjuniordev/suji-editor")
+    return {"ok": True}
+
+
 @app.post("/api/externo")
 def externo(pedido: Externo):
     item = {"nome": None, "erro": None}
