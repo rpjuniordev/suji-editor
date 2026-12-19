@@ -4,7 +4,7 @@ const APOIO = {
   chave: "",              // chave Pix (e-mail, celular +55..., CPF, CNPJ ou aleatória)
   nome: "Ronaldo Jr",     // nome que aparece no QR Code (o banco mostra o nome real da conta)
   cidade: "BRASIL",
-  frase: "O Sūji é gratuito e sempre vai ser. Se ele te ajudou, você pode apoiar o desenvolvimento com qualquer valor pelo Pix. É voluntário e não libera nenhuma função extra: é só um obrigado.",
+  frase: "O Sūji é feito por Rpjunior, de forma independente, e é gratuito e sempre vai ser. Se ele te ajudou, você pode apoiar o desenvolvimento com qualquer valor pelo Pix. É voluntário e não libera nenhuma função extra: é só um obrigado.",
 };
 const OFICIAL = "github.com/rpjuniordev/suji-editor";
 const AUTORIA = `Sūji © 2026 Ronaldo Jr (rpjuniordev). Versão oficial e gratuita só em ${OFICIAL}. Se te cobraram por ele, você pagou por algo gratuito.`;
