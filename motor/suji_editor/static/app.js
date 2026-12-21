@@ -39,17 +39,22 @@ function prefs() {
   est.cifra.preferencias ??= { transposicao: 0, capo: 0 };
   return est.cifra.preferencias;
 }
+// Tom com a transposição, na escrita escolhida para a cifra (se houver).
+function tomNaTela() {
+  const tom = est.cifra?.metadados?.tom || "", p = prefs();
+  return tom && p.transposicao ? A.transpor(tom, p.transposicao, p.grafia ? p.grafia === "b" : A.usaBemol(tom)) : tom;
+}
+// Escrever com bemóis? Vale a escolha dos botões "Todos em ♯/♭"; sem escolha, decide pelo tom.
 function bemolDoTom() {
-  const tom = est.cifra?.metadados?.tom || "";
-  const p = prefs();
-  const novoTom = tom ? A.transpor(tom, p.transposicao, A.usaBemol(tom)) : "";
-  return A.usaBemol(novoTom || tom);
+  const g = prefs().grafia;
+  return g ? g === "b" : A.usaBemol(tomNaTela());
 }
 // Nome do acorde como aparece na tela (com transposição, capotraste e simplificação).
-function exibir(nome) {
+// grafia ("#" ou "b") = escolha feita só para este acorde com a cifra transposta.
+function exibir(nome, grafia) {
   const p = prefs();
   const desloc = p.transposicao - p.capo;
-  let n = desloc ? A.transpor(nome, desloc, bemolDoTom()) : nome;
+  let n = desloc ? A.transpor(nome, desloc, grafia ? grafia === "b" : bemolDoTom()) : nome;
   if ($("#simplificar").checked) n = A.simplificar(n);
   return n;
 }
@@ -58,7 +63,15 @@ function guardar(nomeTela) {
   const p = prefs();
   const desloc = p.transposicao - p.capo;
   const tomOrig = est.cifra.metadados.tom || "";
-  return desloc ? A.transpor(nomeTela, -desloc, A.usaBemol(tomOrig)) : nomeTela;
+  return desloc ? A.transpor(nomeTela, -desloc, p.grafia ? p.grafia === "b" : A.usaBemol(tomOrig)) : nomeTela;
+}
+// Campos do acorde escolhido na tela. Transposto, o nome guardado é outro: anota a escrita à parte.
+function comoGuardar(nomeTela) {
+  const p = prefs();
+  return { nome: guardar(nomeTela), grafia: p.transposicao - p.capo ? A.acidentes(nomeTela)[0] : undefined };
+}
+function esquecerGrafias() {
+  est.cifra.linhas.forEach((ln) => (ln.acordes || []).forEach((a) => delete a.grafia));
 }
 function marcarSujo(v = true) {
   est.sujo = v;
@@ -142,7 +155,7 @@ function explicarExclusao() {
   const tudo = $("#excluirArquivos").checked;
   $("#excluirSim").textContent = tudo ? "Excluir tudo" : "Tirar da lista";
   $("#excluirExplica").textContent = tudo
-    ? "A cifra, o PDF e o áudio desta música vão para a Lixeira do Windows."
+    ? "A cifra, o PDF e o áudio desta música vão para a Lixeira."
     : "A música sai da lista, mas os arquivos continuam no disco.";
 }
 async function confirmarExclusao() {
@@ -164,7 +177,7 @@ async function confirmarExclusao() {
   if (est.nome === item.nome) fecharCifra();
   await carregarLista().catch(() => {});
   const nome = item.titulo || item.nome;
-  status(tudo ? `"${nome}" foi para a Lixeira do Windows.` : `"${nome}" saiu da lista. Os arquivos continuam no disco.`);
+  status(tudo ? `"${nome}" foi para a Lixeira.` : `"${nome}" saiu da lista. Os arquivos continuam no disco.`);
 }
 function fecharCifra() {
   const audio = $("#audio");
@@ -339,7 +352,7 @@ function preencherFicha() {
   $("#meta").textContent = [m.artista, m.tom && `Tom ${m.tom}`, m.bpm && `${m.bpm} BPM`].filter(Boolean).join(" · ");
   const p = prefs();
   $("#t-valor").textContent = p.transposicao > 0 ? `+${p.transposicao}` : p.transposicao;
-  $("#tom-tela").textContent = m.tom && p.transposicao ? `→ ${A.transpor(m.tom, p.transposicao, A.usaBemol(m.tom))}` : "";
+  $("#tom-tela").textContent = m.tom && p.transposicao ? `→ ${tomNaTela()}` : "";
   $("#capo").value = p.capo;
 }
 for (const [k, s] of Object.entries(CAMPOS)) {
@@ -391,6 +404,7 @@ function desenhar() {
     folha.append(box);
   }
   est.cifra.linhas.forEach((ln, i) => folha.append(desenharLinha(ln, i)));
+  marcarGrafia();
 }
 
 function desenharLinha(ln, i) {
@@ -418,7 +432,7 @@ function desenharLinha(ln, i) {
     mais.title = "Adicionar acorde";
     mais.onclick = () => abrirConstrutor(mais, null, (nome, t) => {
       lembrar();
-      const ac = { nome: guardar(nome), pos: 0, inicio: ln.fim, fim: ln.fim, confianca: 1, alternativa: "" };
+      const ac = { ...comoGuardar(nome), pos: 0, inicio: ln.fim, fim: ln.fim, confianca: 1, alternativa: "" };
       ln.acordes.push(ac);
       if (t !== null) sincronizar(ln, ac, t);
       desenhar();
@@ -430,7 +444,7 @@ function desenharLinha(ln, i) {
     let fimAnterior = -1;
     ln.acordes.sort((a, b) => a.pos - b.pos);
     ln.acordes.forEach((ac, k) => {
-      const nome = exibir(ac.nome);
+      const nome = exibir(ac.nome, ac.grafia);
       const col = Math.max(ac.pos, fimAnterior + 1);
       fimAnterior = col + nome.length;
       fila.append(spanAcorde(ln, k, col));
@@ -439,9 +453,9 @@ function desenharLinha(ln, i) {
       if (ev.target !== fila) return;
       const col = Math.max(0, Math.round((ev.clientX - fila.getBoundingClientRect().left) / est.chW));
       const anterior = [...ln.acordes].reverse().find((a) => a.pos <= col);
-      abrirConstrutor(ev, anterior ? exibir(anterior.nome) : (est.cifra.metadados.tom || "C"), (nome, t) => {
+      abrirConstrutor(ev, anterior ? exibir(anterior.nome, anterior.grafia) : (est.cifra.metadados.tom || "C"), (nome, t) => {
         lembrar();
-        const ac = { nome: guardar(nome), pos: col, inicio: ln.inicio, fim: ln.fim, confianca: 1, alternativa: "" };
+        const ac = { ...comoGuardar(nome), pos: col, inicio: ln.inicio, fim: ln.fim, confianca: 1, alternativa: "" };
         ln.acordes.push(ac);
         if (t !== null) sincronizar(ln, ac, t);
         desenhar();
@@ -474,7 +488,7 @@ function desenharLinha(ln, i) {
 
 function spanAcorde(ln, k, col) {
   const ac = ln.acordes[k];
-  const nome = exibir(ac.nome);
+  const nome = exibir(ac.nome, ac.grafia);
   const s = el("span", "acorde" + ((ac.confianca ?? 1) < 0.5 ? " duvida" : ""), nome);
   if (ac.alternativa && (ac.confianca ?? 1) < 0.5) {
     const sug = el("span", "sug", `ou ${exibir(ac.alternativa)}?`);
@@ -514,7 +528,7 @@ function spanAcorde(ln, k, col) {
           lembrar();
           if (novo === null) ln.acordes.splice(k, 1);
           else {
-            Object.assign(ac, { nome: guardar(novo), confianca: 1, alternativa: "" });
+            Object.assign(ac, { ...comoGuardar(novo), confianca: 1, alternativa: "" });
             if (t !== null) sincronizar(ln, ac, t);
           }
           desenhar();
@@ -633,7 +647,7 @@ function seguirAcorde(t) {
   document.querySelector(".acorde.tocando")?.classList.remove("tocando");
   if (i < 0) return;
   document.querySelector(`.acorde[data-l="${ordem[i].l}"][data-k="${ordem[i].k}"]`)?.classList.add("tocando");
-  if (!est.mouseNoAcorde) mostrarAcorde(exibir(ordem[i].a.nome), null, true);
+  if (!est.mouseNoAcorde) mostrarAcorde(exibir(ordem[i].a.nome, ordem[i].a.grafia), null, true);
 }
 
 // Dá ao acorde o tempo do áudio (onde o player está, tocando ou pausado), para ele
@@ -664,7 +678,8 @@ function abrirConstrutor(alvo, nome, cb, sugestao = null, novo = false) {
   $("#c-sinc-rot").hidden = C.t === null;
   $("#c-sinc").checked = C.t !== null && novo;
   if (C.t !== null) $("#c-sinc-t").textContent = fmtTempo(C.t);
-  $("#c-bemol").checked = ac.bemol || bemolDoTom();
+  // Acorde que já tem # ou b abre do jeito que está escrito; os outros seguem a cifra.
+  $("#c-bemol").checked = A.acidentes(nome) ? ac.bemol : bemolDoTom();
   $("#c-remover").hidden = novo || nome === null;
   const sug = $("#c-sugestao"); sug.innerHTML = "";
   if (sugestao) {
@@ -767,14 +782,46 @@ function mudarTransposicao(d) {
   lembrar();
   const p = prefs();
   p.transposicao = ((p.transposicao + d + 18) % 12) - 6;  // fica entre -6 e +5
+  esquecerGrafias();
   preencherFicha(); desenhar();
-  const tom = est.cifra.metadados.tom;
-  if (tom) aviso(`Tom na tela: ${A.transpor(tom, p.transposicao, A.usaBemol(tom))}`);
+  if (est.cifra.metadados.tom) aviso(`Tom na tela: ${tomNaTela()}`);
 }
+// Troca todos os acordes da cifra (e o tom) para sustenido ou para bemol de uma vez.
+// Depois disso ainda dá para trocar um só, clicando nele.
+function acidentesNaTela() {
+  return est.cifra.linhas.flatMap((ln) => (ln.acordes || []).map((a) => A.acidentes(exibir(a.nome, a.grafia)))).join("");
+}
+function trocarTodos(grafia) {
+  const bemol = grafia === "b", nomeGrafia = bemol ? "bemol (♭)" : "sustenido (♯)";
+  const antes = acidentesNaTela();
+  if (!antes) return aviso("Esta cifra não tem acordes com sustenido nem bemol.");
+  if (!antes.includes(bemol ? "#" : "b")) return aviso(`Os acordes já estão todos em ${nomeGrafia}.`);
+  lembrar();
+  prefs().grafia = grafia;
+  const m = est.cifra.metadados;
+  if (m.tom) m.tom = A.trocarGrafia(m.tom, bemol);
+  for (const ln of est.cifra.linhas) for (const a of ln.acordes || []) {
+    a.nome = A.trocarGrafia(a.nome, bemol);
+    if (a.alternativa) a.alternativa = A.trocarGrafia(a.alternativa, bemol);
+  }
+  esquecerGrafias();
+  preencherFicha(); desenhar();
+  aviso(`Todos os acordes em ${nomeGrafia}. Para voltar: Desfazer (Ctrl+Z).`);
+}
+function marcarGrafia() {
+  const ac = acidentesNaTela();
+  for (const [id, este, outro] of [["#g-sust", "#", "b"], ["#g-bemol", "b", "#"]]) {
+    const ligado = ac.includes(este) && !ac.includes(outro);
+    $(id).classList.toggle("ligado", ligado);
+    $(id).setAttribute("aria-pressed", ligado);
+  }
+}
+$("#g-sust").onclick = () => trocarTodos("#");
+$("#g-bemol").onclick = () => trocarTodos("b");
 $("#t-menos").onclick = () => mudarTransposicao(-1);
 $("#t-mais").onclick = () => mudarTransposicao(1);
 for (let i = 0; i <= 9; i++) { const o = el("option", "", i ? `${i}ª casa` : "Sem capo"); o.value = i; $("#capo").append(o); }
-$("#capo").onchange = () => { lembrar(); prefs().capo = +$("#capo").value; desenhar(); };
+$("#capo").onchange = () => { lembrar(); prefs().capo = +$("#capo").value; esquecerGrafias(); desenhar(); };
 $("#simplificar").onchange = desenhar;
 $("#mostrar-duvidas").onchange = desenhar;
 $("#btn-desfazer").onclick = desfazer;
@@ -794,11 +841,11 @@ $("#btn-salvar").onclick = () => salvar();
 function cifraDaTela() {
   const c = JSON.parse(JSON.stringify(est.cifra));
   const p = prefs();
-  if (c.metadados.tom && p.transposicao) c.metadados.tom = A.transpor(c.metadados.tom, p.transposicao, A.usaBemol(c.metadados.tom));
+  if (c.metadados.tom && p.transposicao) c.metadados.tom = tomNaTela();
   for (const ln of c.linhas) {
     let fimAnterior = -1;
     for (const a of ln.acordes) {
-      a.nome = exibir(a.nome);
+      a.nome = exibir(a.nome, a.grafia);
       if (ln.tipo !== "instrumental") { a.pos = Math.max(a.pos, fimAnterior + 1); fimAnterior = a.pos + a.nome.length; }
     }
   }

@@ -21,12 +21,19 @@ def _registrar_fontes() -> dict:
     from reportlab.pdfbase.ttfonts import TTFont
 
     win = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
+
+    def _dejavu(nome: str) -> list[Path]:
+        """No Linux a pasta da DejaVu muda: Debian/Ubuntu, Arch/Manjaro/BigLinux e Fedora."""
+        base = Path("/usr/share/fonts")
+        return [base / d / f"{nome}.ttf" for d in ("truetype/dejavu", "TTF", "dejavu", "dejavu-sans-fonts",
+                                                   "dejavu-sans-mono-fonts")]
+
     candidatos = {
-        "sans": [win / "segoeui.ttf", Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")],
-        "sans-b": [win / "segoeuib.ttf", Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf")],
-        "sans-i": [win / "segoeuii.ttf", Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf")],
-        "mono": [win / "consola.ttf", Path("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf")],
-        "mono-b": [win / "consolab.ttf", Path("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf")],
+        "sans": [win / "segoeui.ttf", *_dejavu("DejaVuSans")],
+        "sans-b": [win / "segoeuib.ttf", *_dejavu("DejaVuSans-Bold")],
+        "sans-i": [win / "segoeuii.ttf", *_dejavu("DejaVuSans-Oblique")],
+        "mono": [win / "consola.ttf", *_dejavu("DejaVuSansMono")],
+        "mono-b": [win / "consolab.ttf", *_dejavu("DejaVuSansMono-Bold")],
     }
     padrao = {"sans": "Helvetica", "sans-b": "Helvetica-Bold", "sans-i": "Helvetica-Oblique",
               "mono": "Courier", "mono-b": "Courier-Bold"}
