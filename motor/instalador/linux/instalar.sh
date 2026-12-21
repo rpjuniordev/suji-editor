@@ -28,6 +28,8 @@ if ! command -v uv >/dev/null; then
   curl -LsSf https://astral.sh/uv/install.sh | sh
 fi
 
+# sobras de compilação de outra vez fariam o programa sair com código antigo
+rm -rf "$AQUI/app/build" "$AQUI/app/"*.egg-info
 echo "Copiando o programa para $DEST ..."
 mkdir -p "$DEST"
 rm -rf "$DEST/app"

@@ -61,6 +61,9 @@ input:focus, textarea:focus, select:focus { outline: 1px solid var(--acorde); bo
 .grupo { display: flex; align-items: center; gap: 6px; background: var(--superficie); padding: 4px 8px; border-radius: 8px; }
 .grupo .rot { color: var(--apagado); font-size: 12px; }
 .grupo button { padding: 2px 8px; }
+.grafia button { color: var(--acorde); display: inline-flex; align-items: center; padding: 3px 7px; }
+.grafia button svg { width: 15px; height: 15px; }
+.grafia button.ligado { border-color: var(--acorde); background: #2a2210; }
 #t-valor { min-width: 22px; text-align: center; font-family: var(--mono); color: var(--acorde); }
 .alternar { display: flex; align-items: center; gap: 6px; color: var(--apagado); font-size: 12px; cursor: pointer; }
 .espaco { flex: 1; }

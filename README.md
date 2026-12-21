@@ -58,7 +58,8 @@ em que pasta as cifras ficam guardadas. À direita fica o painel de áudio e o d
 - Ao passar o mouse numa linha aparecem botões para **tocar a partir dali** ▶, **editar a letra** ✎
   (ou dois cliques na letra), **inserir uma linha abaixo** ⊕ e **apagar a linha** ✕;
   **+ seção** marca Intro, Refrão, Solo…
-- Na barra de cima: **Tom** (−½ / +½) para transpor, **Capo** (capotraste) e **Simplificar**
+- Na barra de cima: **Tom** (−½ / +½) para transpor, **Capo** (capotraste), **Todos em ♯ / ♭** (troca todos os
+  acordes de sustenido para bemol, ou o contrário, de uma vez) e **Simplificar**
   (deixa os acordes mais fáceis).
 - Clique em **Salvar** (ou `Ctrl+S`). O ↶ (ou `Ctrl+Z`) desfaz a última mudança.
 

@@ -15,6 +15,8 @@ command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh
 echo "=== Montando o AppImage do Sūji Editor $VERSAO ==="
 rm -rf "$OBRA" && mkdir -p "$APPDIR/usr"
 
+# sobras de compilação de outra vez fariam o programa sair com código antigo
+rm -rf "$AQUI/app/build" "$AQUI/app/"*.egg-info
 # 1) Python 3.11 "standalone" (não depende do Python do sistema)
 uv python install 3.11
 PYBIN="$(readlink -f "$(uv python find --managed-python 3.11)")"

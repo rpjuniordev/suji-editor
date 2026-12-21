@@ -21,7 +21,7 @@
     <input id="busca" type="search" placeholder="Buscar música ou artista…">
     <ul id="lista"></ul>
     <div class="rodape-lateral">
-      <button id="btn-pasta" class="botao pequeno" type="button" title="Abre a pasta das cifras no Windows">📁 Abrir pasta das cifras</button>
+      <button id="btn-pasta" class="botao pequeno" type="button" title="Abre a pasta das cifras">📁 Abrir pasta das cifras</button>
       <button id="btn-config" class="botao pequeno" type="button" title="Configurações" aria-label="Configurações">⚙</button>
       <button id="btn-sobre" class="botao pequeno icone-sobre" type="button" title="Sobre o Sūji" aria-label="Sobre o Sūji"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/></svg></button>
     </div>
@@ -68,6 +68,11 @@
         <div class="grupo">
           <span class="rot" title="Capotraste">Capo</span>
           <select id="capo"></select>
+        </div>
+        <div class="grupo grafia" role="group" aria-label="Escrever todos os acordes com">
+          <span class="rot">Todos em</span>
+          <button id="g-sust" type="button" title="Trocar todos os bemóis por sustenidos (Db vira C#)" aria-label="Todos em sustenido"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"><path stroke-width="1.8" d="M9 4.5v16M15 3.5v16"/><path stroke-width="3" d="M5.5 10l13-2.6M5.5 16.6l13-2.6"/></svg></button>
+          <button id="g-bemol" type="button" title="Trocar todos os sustenidos por bemóis (C# vira Db)" aria-label="Todos em bemol"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v17.5c4.5-2.6 8.5-5.4 8.5-8.8 0-2-1.300-3.200-3.100-3.200-2.100 0-4 1.200-5.400 3"/></svg></button>
         </div>
         <label class="grupo alternar" title="Mostra os acordes sem extensões (ex.: C7M(9) vira C)"><input type="checkbox" id="simplificar"> Simplificar</label>
         <label class="grupo alternar"><input type="checkbox" id="mostrar-duvidas" checked> Mostrar dúvidas</label>

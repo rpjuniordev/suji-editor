@@ -95,6 +95,21 @@ export function transpor(nome, semitons, bemol) {
   return escrever(ac, bemol);
 }
 
+// Troca só a escrita do acidente, na nota e no baixo: "D/F#" <-> "D/Gb". O resto do nome fica
+// como está ("Bbm7(b5)" -> "A#m7(b5)"), inclusive tipos que o construtor não conhece.
+export function trocarGrafia(nome, bemol) {
+  const m = /^([A-G][#b]?)(.*?)(\/[A-G][#b]?)?$/.exec((nome || "").trim());
+  if (!m) return nome;
+  const nota = (n) => (n[1] === (bemol ? "#" : "b") ? nomeNota(INDICE[n], bemol) : n);
+  return nota(m[1]) + m[2] + (m[3] ? "/" + nota(m[3].slice(1)) : "");
+}
+
+// Acidentes escritos na nota e no baixo: "", "#", "b" ou os dois (não conta "(b5)" nem "(#11)").
+export function acidentes(nome) {
+  const m = /^[A-G]([#b]?).*?(?:\/[A-G]([#b]?))?$/.exec((nome || "").trim());
+  return m ? (m[1] || "") + (m[2] || "") : "";
+}
+
 export function simplificar(nome) {
   const ac = ler(nome);
   if (!ac) return nome;

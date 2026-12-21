@@ -48,9 +48,10 @@ Dê dois cliques em **editor.bat** (Linux: `./editor.sh`). Abre a janela do Sūj
   acima da letra para adicionar; dois cliques na letra para corrigir;
 - player com forma de onda, linha atual destacada e "Repetir linha" em velocidade reduzida;
 - transpor, capotraste e simplificar;
+- "Todos em ♯ / ♭": troca todos os acordes de sustenido para bemol (ou o contrário) de uma vez;
 - **Exportar** (ao lado do título): gera o PDF em folha A4 do jeito que está na tela e abre o
   "Salvar como" com o nome da música;
 - **lixeira** em cada música da lista (ou botão direito → Excluir da lista…). Sem marcar a caixa,
   a música só sai da lista (o arquivo vira ".json.removido"; tire o ".removido" para ela voltar).
-  Marcando "Excluir também todos os arquivos", cifra, PDF e áudio vão para a Lixeira do Windows.
+  Marcando "Excluir também todos os arquivos", cifra, PDF e áudio vão para a Lixeira.
 Atalhos: Ctrl+S salvar, Ctrl+Z desfazer, Espaço tocar/pausar.
